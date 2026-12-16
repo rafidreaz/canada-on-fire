@@ -50,8 +50,11 @@
     \bottomrule
   \end{tabular}
   \vfill
-  {Submitted to Dr.\ Karteek Popuri\par}
-  {\today\par}
+  {Submitted to Dr.\ Karteek Popuri \textperiodcentered{} December 18, 2026\par}
+  \vspace{0.6cm}
+  {\small
+  Interactive website: \url{https://rafidreaz.github.io/canada-on-fire/}\par
+  Code: \url{https://github.com/rafidreaz/canada-on-fire} (branch \texttt{mrreaz})\par}
 \end{titlepage}
 
 \setcounter{page}{1}
@@ -63,7 +66,9 @@ Wildfire is one of Canada's most visible environmental problems, and 2023 was th
 largest fire season ever recorded. Headlines report each summer's damage, but they rarely
 show the longer pattern behind it: which fires burn the most land, when and where they
 burn, and whether recent years are part of a trend or a break from it \citep{hanes2019}. This report uses
-visualization to answer those questions for a general audience.
+visualization to answer those questions for a general audience. Our companion website,
+\url{https://rafidreaz.github.io/canada-on-fire/}, presents every figure in interactive
+form, with the data behind each one.
 
 \paragraph{Data.} We use the \emph{Canadian National Fire Database} (CNFDB), maintained by
 the Canadian Forest Service, Natural Resources Canada, and released under the Open
@@ -302,10 +307,13 @@ and location refer to when and where a fire was reported, and very large fires c
 several months and provinces. Correlation tests are descriptive; we do not model climate
 or fuel drivers.
 
-\paragraph{Code.} All figures are produced by \texttt{notebooks/03\_figures.ipynb} from the
-cleaned data written by \texttt{01\_clean.ipynb}; \texttt{02\_explore.ipynb} contains the
-statistics quoted in the text. A shared \texttt{style.py} sets colours and sizes for every
-figure.
+\begin{sloppypar}
+\paragraph{Code and website.} Notebooks \texttt{01\_clean}, \texttt{02\_explore} and
+\texttt{03\_figures} reproduce every figure and statistic in this report from the cleaned data;
+\texttt{04\_interactive.py} and \texttt{05\_site.py} build our website,
+\url{https://rafidreaz.github.io/canada-on-fire/}, from the same data, so its numbers match.
+Code: \url{https://github.com/rafidreaz/canada-on-fire} (branch \texttt{mrreaz}).
+\end{sloppypar}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
