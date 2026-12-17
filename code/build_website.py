@@ -109,22 +109,30 @@ c3.data[0].update(meta=list(t23.set_index("province").loc[c3.data[0].labels, "ro
 c3.update_layout(height=360, uniformtext=dict(minsize=10, mode="hide"))
 dump(c3, "c3_treemap")
 
-# ---- c5: radar --------------------------------------------------------------
+# ---- c5: month line chart (matches report Fig. 5; the radar was dropped) ----
 dated = df[df.MONTH > 0]
 share = pd.crosstab(dated.MONTH, dated.cause, normalize="columns").reindex(range(1, 13)).fillna(0)
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 mlong = (share[["Lightning", "Human"]] * 100).reset_index().melt(id_vars="MONTH", var_name="cause",
                                                                      value_name="pct")
-mlong["month"] = mlong.MONTH.map(dict(zip(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                                          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])))
-c5 = px.line_polar(mlong, r="pct", theta="month", color="cause", line_close=True)
+mlong["month"] = mlong.MONTH.map(dict(zip(range(1, 13), MONTHS)))
+c5 = px.line(mlong, x="month", y="pct", color="cause", markers=True)
 for tr in c5.data:
-    tr.update(meta=tr.name, mode="lines+markers", hovertemplate=tr.name + ", %{theta}: %{r:.1f}% of its fires<extra></extra>")
-c5.update_layout(height=420, legend_title_text="", polar=dict(angularaxis=dict(direction="clockwise", rotation=90),
-                                        radialaxis=dict(ticksuffix="%", angle=90, tickangle=90, tickvals=[10, 20, 30, 40])),
+    tr.update(meta=tr.name, mode="lines+markers", hovertemplate=tr.name + ", %{x}: %{y:.1f}% of its fires<extra></extra>")
+c5.update_layout(height=400, legend_title_text="", xaxis_title=None,
+                 yaxis=dict(title="Share of the cause's fires", ticksuffix="%", rangemode="tozero"),
+                 shapes=[dict(type="rect", xref="x", yref="paper", x0=1.5, x1=4.5, y0=0, y1=1, line_width=0,
+                              fillcolor="rgba(31,90,153,0.08)", layer="below"),
+                         dict(type="rect", xref="x", yref="paper", x0=4.5, x1=7.5, y0=0, y1=1, line_width=0,
+                              fillcolor="rgba(199,119,0,0.10)", layer="below")],
+                 annotations=[dict(x=3, y=1, xref="x", yref="paper", yanchor="bottom", showarrow=False,
+                                   text=f"Spring: {share.loc[3:5, 'Human'].sum():.0%} of human fires"),
+                              dict(x=6, y=1, xref="x", yref="paper", yanchor="bottom", showarrow=False,
+                                   text=f"Summer: {share.loc[6:8, 'Lightning'].sum():.0%} of lightning fires")],
                  meta=dict(table=dict(head=["Month", "Lightning (% of its fires)", "Human (% of its fires)"],
                      rows=[[m, r(share.loc[i, "Lightning"] * 100, 1), r(share.loc[i, "Human"] * 100, 1)]
-                           for i, m in zip(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])])))
-dump(c5, "c5_radar")
+                           for i, m in zip(range(1, 13), MONTHS)])))
+dump(c5, "c5_months")
 
 # ---- c6: region x cause stacked bars ----------------------------------------
 rec80 = df[df.YEAR >= fd.FULL_REPORTING_FROM]           # same frame as the report's Fig 5 and the trend tests
