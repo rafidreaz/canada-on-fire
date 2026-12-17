@@ -120,14 +120,14 @@ c5 = px.line(mlong, x="month", y="pct", color="cause", markers=True)
 for tr in c5.data:
     tr.update(meta=tr.name, mode="lines+markers", hovertemplate=tr.name + ", %{x}: %{y:.1f}% of its fires<extra></extra>")
 c5.update_layout(height=400, legend_title_text="", xaxis_title=None,
-                 yaxis=dict(title="Share of the cause's fires", ticksuffix="%", rangemode="tozero"),
+                 yaxis=dict(title="Share of the cause's fires", ticksuffix="%", range=[0, 46], dtick=10),
                  shapes=[dict(type="rect", xref="x", yref="paper", x0=1.5, x1=4.5, y0=0, y1=1, line_width=0,
                               fillcolor="rgba(31,90,153,0.08)", layer="below"),
                          dict(type="rect", xref="x", yref="paper", x0=4.5, x1=7.5, y0=0, y1=1, line_width=0,
                               fillcolor="rgba(199,119,0,0.10)", layer="below")],
-                 annotations=[dict(x=3, y=1, xref="x", yref="paper", yanchor="bottom", showarrow=False,
+                 annotations=[dict(x=3, y=1, xref="x", yref="paper", yanchor="top", showarrow=False,
                                    text=f"Spring: {share.loc[3:5, 'Human'].sum():.0%} of human fires"),
-                              dict(x=6, y=1, xref="x", yref="paper", yanchor="bottom", showarrow=False,
+                              dict(x=6, y=1, xref="x", yref="paper", yanchor="top", showarrow=False,
                                    text=f"Summer: {share.loc[6:8, 'Lightning'].sum():.0%} of lightning fires")],
                  meta=dict(table=dict(head=["Month", "Lightning (% of its fires)", "Human (% of its fires)"],
                      rows=[[m, r(share.loc[i, "Lightning"] * 100, 1), r(share.loc[i, "Human"] * 100, 1)]
@@ -404,12 +404,106 @@ for t, cols in rate_ramps.items():
     layer(f"rate_{t}", draw)
 
 ramp_hex = {t: [matplotlib.colors.to_hex(c) for c in v] for t, v in ramps.items()}
+# clickable province outlines over the rate map, in the overlay's 0-100 frame; islands under 200 km2 dropped
+S_ = 100 / (XL[1] - XL[0])
+prov_paths = {c: "".join("M" + "L".join(f"{(x - XL[0]) * S_:.2f},{(YL[1] - y) * S_:.2f}" for x, y in p.exterior.coords) + "Z"
+                         for p in getattr(g, "geoms", [g]) if p.area > 2e8)
+              for c, g in pr.geometry.simplify(3000).items()}
+assert all(prov_paths.values()), "every province needs an outline"
 (WEB / "data" / "map_meta.json").write_text(json.dumps(dict(
     aspect=H_IN / W_IN, decade_colors=ramp_hex, centres=centres, rate_bins=BINS,
-    rate_colors=rate_ramps, rate=pr.rate.round(0).to_dict(),
+    rate_colors=rate_ramps, rate=pr.rate.round(0).to_dict(), prov_paths=prov_paths,
     decade_mha=(scars.groupby("dec").SIZE_HA.sum() / 1e6).round(1).to_dict(),
     no2023=round(float(scars[(scars.dec == 2020) & (scars.YEAR != 2023)].SIZE_HA.sum()
                        / scars[(scars.dec == 2020) & (scars.YEAR != 2023)].YEAR.nunique() / 1e6), 2))))
+# ---- explorers and the province-by-cause hierarchy (adapted from the team site, on our cleaned data) --
+FULL = {"BC": "British Columbia", "AB": "Alberta", "SK": "Saskatchewan", "MB": "Manitoba", "ON": "Ontario",
+        "QC": "Quebec", "NB": "New Brunswick", "NS": "Nova Scotia", "PE": "Prince Edward Island",
+        "NL": "Newfoundland and Labrador", "YT": "Yukon", "NT": "Northwest Territories", "NU": "Nunavut"}
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+dfx = df.assign(pc=df.province.astype(str).map(code))
+ann = y.area_ha / 1e6
+yrank = ann.rank(ascending=False, method="min").astype(int)
+ymon = (df[df.MONTH > 0].groupby(["YEAR", "MONTH"]).SIZE_HA.sum().unstack(fill_value=0)
+        .reindex(index=ann.index, columns=range(1, 13), fill_value=0))
+ycause = df.groupby(["YEAR", "cause"], observed=True).SIZE_HA.sum().unstack(fill_value=0)
+yprov = dfx.groupby(["YEAR", "pc"]).SIZE_HA.sum()
+years_out = []
+for yr in ann.index:
+    d = dfx[dfx.YEAR == yr]; b = d.loc[d.SIZE_HA.idxmax()]; m = ymon.loc[yr]
+    tops = yprov.loc[yr].sort_values(ascending=False).head(3) if yr in yprov.index.get_level_values(0) else pd.Series(dtype=float)
+    years_out.append(dict(year=int(yr), mha=round(float(ann[yr]), 3), rank=int(yrank[yr]), fires=int(y.fires[yr]),
+        lightning=round(float(ycause.loc[yr].get("Lightning", 0) / ycause.loc[yr].sum() * 100), 1),
+        months=[round(float(v) / 1e6, 4) for v in m.tolist()],
+        peak=MONTHS[int(m.idxmax()) - 1] if m.max() > 0 else None,
+        top=[[FULL.get(k, k), round(float(v) / 1e6, 3)] for k, v in tops.items() if v > 0],
+        biggest=dict(ha=round(float(b.SIZE_HA)), where=FULL.get(b.pc, "unassigned"), cause=str(b.cause),
+                     month=MONTHS[int(b.MONTH) - 1] if b.MONTH > 0 else None)))
+(WEB / "data" / "years.json").write_text(json.dumps(dict(n=len(years_out), years=years_out)))
+
+DECS = [f"{d}s" for d in range(1950, 2030, 10)]
+rate = pr.rate.dropna()
+rrank = rate.rank(ascending=False, method="min").astype(int)
+tot_all = df.SIZE_HA.sum()
+prov_out = {}
+for c in rate.index:
+    d = dfx[dfx.pc == c]
+    if d.empty:
+        continue
+    b = d.loc[d.SIZE_HA.idxmax()]
+    n = d.groupby("cause", observed=True).size(); a = d.groupby("cause", observed=True).SIZE_HA.sum()
+    dec = d.groupby("decade").SIZE_HA.sum()
+    prov_out[c] = dict(code=c, name=FULL[c], rate=round(float(rate[c]), 1), rank=int(rrank[c]), of=len(rate),
+        mha=round(float(d.SIZE_HA.sum()) / 1e6, 2), share=round(float(d.SIZE_HA.sum() / tot_all * 100), 1), fires=len(d),
+        l_fires=round(float(n.get("Lightning", 0) / n.sum() * 100), 1),
+        l_area=round(float(a.get("Lightning", 0) / max(a.sum(), 1) * 100), 1),
+        decades=[[s, round(float(dec.get(int(s[:4]), 0)) / 1e6, 3)] for s in DECS],
+        biggest=dict(ha=round(float(b.SIZE_HA)), year=int(b.YEAR), cause=str(b.cause)))
+(WEB / "data" / "provinces.json").write_text(json.dumps(prov_out))
+
+big = dfx[dfx.SIZE_HA >= 200]
+pcz = big.groupby(["pc", "cause"], observed=True).SIZE_HA.sum().div(1e6).round(3)
+pcz = pcz[pcz > 0]
+ptot = pcz.groupby(level=0).sum().sort_values(ascending=False)
+ctot = pcz.groupby(level=1).sum().reindex(fd.CAUSE_ORDER).dropna()
+def hier(first):
+    ids, lab, par, val, role = [], [], [], [], []
+    if first == "province":
+        for p_, t in ptot.items():
+            ids.append(p_); lab.append(FULL[p_]); par.append(""); val.append(round(float(t), 3)); role.append("muted")
+            for c_ in fd.CAUSE_ORDER:
+                if (p_, c_) in pcz.index:
+                    ids.append(f"{p_}/{c_}"); lab.append(c_); par.append(p_); val.append(float(pcz[(p_, c_)])); role.append(c_)
+    else:
+        for c_, t in ctot.items():
+            ids.append(c_); lab.append(c_); par.append(""); val.append(round(float(t), 3)); role.append(c_)
+            for p_ in ptot.index:
+                if (p_, c_) in pcz.index:
+                    ids.append(f"{c_}/{p_}"); lab.append(FULL[p_]); par.append(c_); val.append(float(pcz[(p_, c_)])); role.append(c_)
+    return dict(ids=ids, labels=lab, parents=par, values=val, meta=role, branchvalues="total",
+                hovertemplate="<b>%{label}</b><br>%{value:.2f} million ha<br>%{percentRoot:.1%} of all<extra></extra>")
+tm_table = dict(head=["Province / territory", "Lightning (Mha)", "Human (Mha)", "Unknown (Mha)", "Total (Mha)"],
+                rows=[[FULL[p_]] + [round(float(pcz.get((p_, c_), 0)), 2) for c_ in fd.CAUSE_ORDER] + [round(float(ptot[p_]), 2)]
+                      for p_ in ptot.index])
+c17t = go.Figure(go.Treemap(**hier("province"), texttemplate="%{label}<br>%{value:.1f} Mha", tiling=dict(pad=2)))
+c17t.update_layout(height=520, margin=dict(l=4, r=4, t=8, b=4), meta=dict(table=tm_table))
+dump(c17t, "c17_treemap")
+c17s = go.Figure(go.Sunburst(**hier("cause"), texttemplate="%{label}<br>%{value:.1f} Mha", insidetextorientation="radial"))
+c17s.update_layout(height=520, margin=dict(l=4, r=4, t=8, b=4), meta=dict(table=tm_table))
+dump(c17s, "c17_sunburst")
+
+# printed report figures for the "Printed figure" button (PNG previews, 1600 px wide)
+from PIL import Image
+PRINT = {2: "fig1_trend", 3: "fig2_season_heatmap", 4: "fig4_waffle_cause", 5: "fig5_season_lines", 6: "fig6_region_cause",
+         7: "fig10_ignition_maps", 8: "fig7_size_histogram", 9: "fig8_boxen_decade", 10: "fig15_decade_small_multiples",
+         11: "fig11_burn_rate_map"}
+(WEB / "img" / "print").mkdir(exist_ok=True)
+for n_, f_ in PRINT.items():
+    im = Image.open(st.FIG_DIR / f"{f_}.png").convert("RGB")
+    im.thumbnail((1600, 1600)); im.save(WEB / "img" / "print" / f"fig{n_}.jpg", quality=88)
+print("explorers:", len(years_out), "years,", len(prov_out), "provinces; treemap", len(ptot), "provinces")
+
 # ---- infographic for the web: vector (SVG), in the site's own typeface -----------
 import matplotlib as mpl
 from matplotlib import font_manager

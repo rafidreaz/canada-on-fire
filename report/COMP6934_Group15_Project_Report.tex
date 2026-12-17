@@ -68,7 +68,7 @@
 \newcommand{\fig}[6][]{%  optional #1: extra includegraphics keys
   \begin{figure}[!htbp]
     \raggedright                       % chart titles align with the text margin
-    \includegraphics[max width=\linewidth,#1]{#2}
+    \includegraphics[width=\linewidth,#1]{#2}
     \caption{#5 \emph{Supports:} #6}  % #4 kept for reference: the chart's own headline is the title
     \label{#3}
   \end{figure}}
@@ -100,7 +100,8 @@
   {\small All members contributed equally to data preparation, analysis, figures and writing.}\\[0.4in]
   {\small Submitted to Dr.\ Karteek Popuri \textperiodcentered\ December 18, 2026}\\[0.15in]
   {\small\color{muted}Code: \url{https://github.com/rafidreaz/canada-on-fire} (branch \texttt{moskhan})\\ Notebook: \texttt{canada\_on\_fire.ipynb}\\
-   Interactive companion: \url{https://omarshohidkhan.github.io/canada-on-fire/}}
+   Interactive companion: \url{https://omarshohidkhan.github.io/canada-on-fire/}\\
+   Team website: \url{https://rafidreaz.github.io/canada-on-fire/}}
   \vfill
   {\footnotesize\color{muted}Data: Canadian National Fire Database, Canadian Forest Service, Natural Resources Canada, Open Government Licence -- Canada.}
 \end{titlepage}
@@ -124,7 +125,7 @@ In 2023, wildfires burned 17.6 million hectares (Mha) of Canada, twice any earli
 
 \section{Data and method}
 \textbf{Cleaning.} We keep 1950--2025: 448,447 fires. Unknown causes stay in, in their own colour. Size charts use the 408,419 fires with a recorded size.
-\textbf{Location.} The agency field says who reported a fire, not where it burned, so each fire is placed by its coordinates.
+\textbf{Location.} The agency field says who reported a fire, not where it burned, so each fire is placed by its coordinates within Natural Earth province outlines \cite{ne}.
 \textbf{Checks.} Yearly totals match NRCan's published summary within 0.6\% (all years but 1979). Reporting is complete only from 1980, so trend tests start there and earlier years are shaded.
 \textbf{Tests.} Kendall's $\tau$ with a Theil--Sen slope for trends; Spearman's $\rho$ for yearly medians. Python: pandas, Matplotlib, Seaborn, SciPy, GeoPandas.
 \textbf{Colour.} \textcolor[HTML]{C77700}{\textbf{amber = lightning}}, \textcolor[HTML]{1F5A99}{\textbf{blue = human}}, \textcolor[HTML]{2E9E6E}{\textbf{green = unknown}}, grey = context, red = the focus.
@@ -149,7 +150,7 @@ We followed the course's four-stage design process \cite{kirk}. \textbf{Brief:} 
 \textbf{Infographic} & Biggest number first, numbered steps set the reading order. & \ref{fig:info} \\
 \textbf{Composition} & Titles on top, sources at the bottom, legends off the data, white space, one typeface across the charts. & all \\
 \textbf{Integrity} & Zero baselines, parts sum to 100\%, vector PDF, code and data shared. & all \\
-\textbf{Interactivity} & Plotly website: hover details, a decade slider and a cause toggle. & web \\
+\textbf{Interactivity} & Plotly website: hover details, a decade slider, a cause toggle, and linked views (click a year or province to open its profile). & web \\
 \bottomrule
 \end{tabularx}
 \captionof{table}{Course techniques and where we applied them.}\label{tab:course}
@@ -209,7 +210,7 @@ Has the typical fire grown? Because a quarter of records sit at exactly 0.1~ha, 
 
 % ---------------------------------------------------------------- Q4
 \section{Q4: Where are the hotspots, and have they shifted?}
-Figure~\ref{fig:scars} maps the burn scars of 14,937 fires of 200~ha or more, one map per decade. The hotspot is a steady boreal belt from British Columbia to Quebec. It has not moved north, but it has spread west: BC's share rose from 1--5\% before 2010 to 21\% in 2020--24, moving the centre of burning about 370~km west. The 2020s burned 5.5~Mha a year, double the 2010s, but without 2023 the rate is 2.7~Mha, the same as before.
+Figure~\ref{fig:scars} maps the burn scars of fires of 200~ha or more, one map per decade (14,937 outlines in our simplified map layer, which keeps 99\% of the burned area). The hotspot is a steady boreal belt from British Columbia to Quebec. It has not moved north, but it has spread west: BC's share rose from 1--5\% before 2010 to 21\% in 2020--24, moving the centre of burning about 370~km west. The 2020s burned 5.5~Mha a year, double the 2010s, but without 2023 the rate is 2.7~Mha, the same as before.
 
 \fig{fig15_decade_small_multiples}{fig:scars}{Half a century of burn scars, decade by decade.}
 {Burn scars of fires $\geq$200~ha per decade, labelled with the yearly rate and the decade total; red dot is the centre of burning.}
@@ -217,14 +218,15 @@ Figure~\ref{fig:scars} maps the burn scars of 14,937 fires of 200~ha or more, on
 
 Per unit of land, Saskatchewan burns hardest; the Northwest Territories, first by total area, is fourth (Figure~\ref{fig:rate}).
 
-\par\noindent\begin{minipage}{\linewidth}% fixed position: last Q4 figure sits right before the conclusions
+\begin{figure}[!htbp]% side caption: the map is narrow
   \begin{minipage}[b]{4.75in}\includegraphics{fig11_burn_rate_map}\end{minipage}\hfill
   \begin{minipage}[b]{\dimexpr\linewidth-4.95in\relax}
-    \captionof{figure}{Yearly area burned per 1,000~km$^2$ of land, 1980--2025. \emph{Supports:} the Prairies burn hardest per unit of land.}\label{fig:rate}
+    \caption{Yearly area burned per 1,000~km$^2$ of land, 1980--2025. \emph{Supports:} the Prairies burn hardest per unit of land.}\label{fig:rate}
   \end{minipage}
-\end{minipage}
+\end{figure}
 
 % ---------------------------------------------------------------- conclusions
+\FloatBarrier
 \section{Conclusions}
 Canada reports fewer fires, but a handful of huge lightning fires in the remote boreal belt decide each season, and that belt is spreading west (Figure~\ref{fig:info}).
 
@@ -247,6 +249,7 @@ Q4 & The boreal belt holds its latitude but has spread west: BC's share rose to 
 \begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}\vspace{-4pt}
 \bibitem{cnfdb} Natural Resources Canada (2026). \emph{Canadian National Fire Database (CNFDB)}, points (2026-08-11) and polygons. \url{https://cwfis.cfs.nrcan.gc.ca/en/fire-history}
 \bibitem{hanes} Hanes, C.\,C., Wang, X., Jain, P., et al. (2019). Fire-regime changes in Canada over the last half century. \emph{Canadian Journal of Forest Research}, 49, 256--269. doi:10.1139/cjfr-2018-0293
+\bibitem{ne} Natural Earth (n.d.). \emph{Admin 1 -- States, Provinces}, 1:10m cultural vectors, public domain. \url{https://www.naturalearthdata.com}
 \bibitem{kirk} Kirk, A. (2019). \emph{Data Visualisation: A Handbook for Data Driven Design} (2nd ed.). SAGE.
 \end{thebibliography}}
 

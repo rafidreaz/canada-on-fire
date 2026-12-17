@@ -14,6 +14,10 @@ _POINT = Path("NFDB_point_txt") / "NFDB_point_20260811.txt"
 _RAW_DIR = next((d for d in (PROJECT_DIR / "data" / "raw", PROJECT_DIR.parent / "ProjectData")
                  if (d / _POINT).exists()), PROJECT_DIR / "data" / "raw")
 DATA_FILE = _RAW_DIR / _POINT
+# Without the 2.3 GB download, use the repo copy: the same 9 columns for 1950-2025 (6 MB, gzip CSV).
+COMPACT_FILE = PROJECT_DIR / "data_derived" / "nfdb_points_1950_2025.csv.gz"
+if not DATA_FILE.exists() and COMPACT_FILE.exists():
+    DATA_FILE = COMPACT_FILE
 
 FIRST_YEAR, LAST_YEAR = 1950, 2025
 FULL_REPORTING_FROM = 1980  # most agencies report completely from here on

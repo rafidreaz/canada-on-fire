@@ -39,7 +39,12 @@ pip install -r requirements.txt
 
 ## Data
 
-Raw data is not in the repo (2.3 GB). Put it in `data/raw/`:
+**No download needed to run the notebook.** `data_derived/nfdb_points_1950_2025.csv.gz` (6 MB) holds the
+nine CNFDB columns the analysis uses for every fire from 1950 to 2025, and `code/fire_data.py` reads it whenever
+the raw file is missing. It gives the same table as the raw file (checked row by row), so every figure and number
+in the report reproduces from a fresh checkout. Shared under the Open Government Licence - Canada.
+
+The full raw data (2.3 GB) is only needed to rebuild that file or the map layers. Put it in `data/raw/`:
 
 | Folder | Source |
 |---|---|
