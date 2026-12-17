@@ -1,0 +1,253 @@
+% Canada on Fire -- COMP 6934 course project report, Group 15
+% Build:  cd report && latexmk -xelatex COMP6934_Group15_Project_Report.tex   (or: tectonic COMP6934_Group15_Project_Report.tex)
+% pdfLaTeX also works; it falls back to Helvetica instead of the bundled Inter.
+% Figures are read from ../figures/, written by canada_on_fire.ipynb (or code/figures.py).
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[margin=0.75in,footskip=0.35in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}        % Latin Modern: the standard LaTeX typeface
+\else
+  \usepackage{fontspec}       % XeLaTeX/LuaLaTeX default is Latin Modern
+\fi
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}       % max width: figures never exceed the text width
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false,skip=4pt]{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{ragged2e}                % ragged-right body: no stretched word gaps
+\usepackage{array}                % \FloatBarrier keeps every figure before the conclusions
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{222222}
+\definecolor{accent}{HTML}{B3261E}
+\definecolor{muted}{HTML}{6B655E}
+\color{ink}
+
+\graphicspath{{../figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.0}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\makeatletter % figure-only pages: stack from the top, no stretched gaps
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\titleformat{\section}{\large\bfseries}{\color{accent}\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.9em}{0.3em}
+\titlespacing*{\subsection}{0pt}{0.6em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{muted}Canada on Fire \textperiodcentered\ COMP 6934 Group 15}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+
+% at-a-glance tile: big number over a short label, with a thin accent rule
+\newcommand{\glance}[2]{{\color{accent}\rule{2.2em}{1.5pt}}\par\vspace{1pt}{\Large\bfseries\mbox{#1}}\par\vspace{1pt}{\scriptsize\color{muted}#2\par}}
+
+% \fig{file}{label}{finding}{what it shows}{what it supports}
+\newcommand{\fig}[6][]{%  optional #1: extra includegraphics keys
+  \begin{figure}[!htbp]
+    \raggedright                       % chart titles align with the text margin
+    \includegraphics[max width=\linewidth,#1]{#2}
+    \caption{#5 \emph{Supports:} #6}  % #4 kept for reference: the chart's own headline is the title
+    \label{#3}
+  \end{figure}}
+
+\begin{document}
+\RaggedRight
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{0.8in}
+  {\color{muted}\small MEMORIAL UNIVERSITY OF NEWFOUNDLAND\\[2pt]
+   COMP 6934: Introduction to Data Visualization \textperiodcentered\ Fall 2026}\\[0.5in]
+  {\color{accent}\rule{0.9in}{2pt}}\\[0.25in]
+  {\fontsize{30}{34}\selectfont\bfseries Canada on Fire}\\[0.15in]
+  {\Large Seven Decades of Wildfire Patterns, Causes and Extremes}\\[0.3in]
+  {\large Course project report \textperiodcentered\ Group 15}\\[0.45in]
+  \includegraphics[width=\linewidth]{cover_stripes}\\[2pt]
+  {\footnotesize\color{muted}Area burned in Canada each year, 1950--2025: one stripe per year, darker = more hectares; the darkest is 2023 (17.6 million ha).}\\[0.5in]
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Group member} & \textbf{Student ID} \\
+    \midrule
+    Md.\ Omar Shohid Khan    & 202683572 \\
+    Md Rafid Reaz            & 202684309 \\
+    Sumaiya Islam Shondhy    & 202681062 \\
+    \bottomrule
+  \end{tabular}\\[6pt]
+  {\small All members contributed equally to data preparation, analysis, figures and writing.}\\[0.4in]
+  {\small Submitted to Dr.\ Karteek Popuri \textperiodcentered\ December 18, 2026}\\[0.15in]
+  {\small\color{muted}Code: \url{https://github.com/rafidreaz/canada-on-fire} (branch \texttt{moskhan})\\ Notebook: \texttt{canada\_on\_fire.ipynb}\\
+   Interactive companion: \url{https://omarshohidkhan.github.io/canada-on-fire/}}
+  \vfill
+  {\footnotesize\color{muted}Data: Canadian National Fire Database, Canadian Forest Service, Natural Resources Canada, Open Government Licence -- Canada.}
+\end{titlepage}
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------- 1
+\section{Introduction}
+In 2023, wildfires burned 17.6 million hectares (Mha) of Canada, twice any earlier season. We wanted the longer view behind the headlines. The Canadian National Fire Database (CNFDB) records every reported fire since 1950: location, date, final size, cause (human, lightning or unknown) and reporting agency \cite{cnfdb}. A second layer maps the outlines of large fires since 1972. Fire scientists report that lightning starts fewer fires than people but burns most of the land \cite{hanes}. We test these claims on the full record and show the results for a general reader. Figure~\ref{fig:info} gives our four findings at a glance.
+
+\fig{fig20_infographic}{fig:info}{The story in one picture.}
+{Our four findings, one numbered panel per question.}
+{the report's story at a glance.}
+
+\section{Questions}
+\begin{enumerate}[label=\textbf{Q\arabic*.}, leftmargin=2.3em, labelwidth=2em, labelsep=0.3em, align=left]
+  \item Is the area burned each year increasing, and how unusual was 2023?
+  \item How do lightning and human fires differ in where, when and how big they burn?
+  \item Do a few very large fires account for most of the area burned, and has typical size changed?
+  \item Where are the hotspots, and have they shifted?
+\end{enumerate}
+
+\section{Data and method}
+\textbf{Cleaning.} We keep 1950--2025: 448,447 fires. Unknown causes stay in, in their own colour. Size charts use the 408,419 fires with a recorded size.
+\textbf{Location.} The agency field says who reported a fire, not where it burned, so each fire is placed by its coordinates.
+\textbf{Checks.} Yearly totals match NRCan's published summary within 0.6\% (all years but 1979). Reporting is complete only from 1980, so trend tests start there and earlier years are shaded.
+\textbf{Tests.} Kendall's $\tau$ with a Theil--Sen slope for trends; Spearman's $\rho$ for yearly medians. Python: pandas, Matplotlib, Seaborn, SciPy, GeoPandas.
+\textbf{Colour.} \textcolor[HTML]{C77700}{\textbf{amber = lightning}}, \textcolor[HTML]{1F5A99}{\textbf{blue = human}}, \textcolor[HTML]{2E9E6E}{\textbf{green = unknown}}, grey = context, red = the focus.
+
+% ---------------------------------------------------------------- design process
+\section{Design process: what we applied from the course}
+We followed the course's four-stage design process \cite{kirk}. \textbf{Brief:} was 2023 a one-off? Our reader is a non-specialist, so every figure is explanatory and its title states the finding. \textbf{Working with data} is Section~3. \textbf{Editorial thinking} and \textbf{design} are in Table~\ref{tab:course}.
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth} X l@{}}
+\toprule
+\textbf{Technique} & \textbf{How we applied it} & \textbf{Figs.} \\
+\midrule
+\textbf{Angle} & One question per figure: trend, timing, share, ranking, place or distribution. & \ref{fig:trend}--\ref{fig:rate} \\
+\textbf{Frame} & Trend tests from 1980; earlier years shaded; maps crop the Arctic. & \ref{fig:trend}, \ref{fig:season}, \ref{fig:scars} \\
+\textbf{Focus} & Red only for the point being made; grey context; direct labels. & \ref{fig:trend}, \ref{fig:hist}, \ref{fig:scars} \\
+\textbf{Test and kill} & Dropped a dual axis, pies, a Sankey, a rose and a radar chart. & \ref{fig:trend}, \ref{fig:radar} \\
+\textbf{Perception} & Position on a shared scale first: bars, lines, countable waffles. & \ref{fig:waffle}--\ref{fig:region} \\
+\textbf{Distributions} & Log scale with readable labels (1 ha, 1M ha); boxen plots keep the tails. & \ref{fig:hist}, \ref{fig:boxen} \\
+\textbf{Colour} & Three colour-blind-safe cause hues; one ramp for magnitude; no rainbow. & all \\
+\textbf{Maps} & Canada Lambert projection (EPSG:3978), not Mercator; rates, not totals; fire-level and province-level granularity. & \ref{fig:ignite}, \ref{fig:scars}, \ref{fig:rate} \\
+\textbf{Infographic} & Biggest number first, numbered steps set the reading order. & \ref{fig:info} \\
+\textbf{Composition} & Titles on top, sources at the bottom, legends off the data, white space, one typeface across the charts. & all \\
+\textbf{Integrity} & Zero baselines, parts sum to 100\%, vector PDF, code and data shared. & all \\
+\textbf{Interactivity} & Plotly website: hover details, a decade slider and a cause toggle. & web \\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Course techniques and where we applied them.}\label{tab:course}
+\endgroup
+
+% ---------------------------------------------------------------- Q1
+\section{Q1: Is the area burned increasing, and how unusual was 2023?}
+Figure~\ref{fig:trend} separates two measures that headlines mix up. Since 1980, fewer fires are reported each year: about 77 fewer a year (Theil--Sen slope, 95\% CI 45 to 116; Kendall $\tau = -0.43$, $p < 0.001$). Area burned has \emph{no} significant trend ($\tau = 0.17$, $p = 0.10$), and dropping 2023--2025 does not change that ($\tau = 0.06$, $p = 0.56$). 2023 burned twice the next-worst year (2025) and nine times a typical year.
+
+\fig{fig1_trend}{fig:trend}{Fewer fires, but extreme seasons.}
+{Area burned and fires reported per year, with 10-year averages.}
+{fire counts fall; area burned has no trend, but 2023 and 2025 are records.}
+
+Figure~\ref{fig:season} shows how 2023 got so big. Burning is packed into May--August (97\% of area). In 2023 it started a month early: 6.5 Mha burned in May alone, the largest May on record. The season as a whole has not moved earlier, so 2023 looks exceptional rather than a new pattern.
+
+\fig{fig2_season_heatmap}{fig:season}{When the land burns.}
+{Hectares burned per month and year.}
+{burning is concentrated in summer, and 2023 started early.}
+
+% ---------------------------------------------------------------- Q2
+\section{Q2: How do lightning and human fires differ?}
+\textbf{How much.} People start most fires; lightning burns most of the land (Figure~\ref{fig:waffle}).
+
+\fig{fig4_waffle_cause}{fig:waffle}{Share of fires versus share of area.}
+{Each square is 1\% of all fires (left) or of all area burned (right).}
+{people start 54\% of fires but burn 12\% of the area; lightning burns 84\%.}
+
+\textbf{When.} Human fires peak in spring, before green-up; lightning fires follow summer storms (Figure~\ref{fig:radar}).
+
+\fig{fig5_season_lines}{fig:radar}{Two fire seasons.}
+{Share of each cause's fires by month.}
+{42\% of human fires start in spring; 90\% of lightning fires in summer.}
+
+\textbf{Where.} In every region where much land burns, lightning causes 75--99\% of it (Figure~\ref{fig:region}). The maps show why: lightning strikes the remote north, where fires grow for weeks; people start fires near roads and towns, where they are put out quickly (Figure~\ref{fig:ignite}).
+
+\fig{fig6_region_cause}{fig:region}{Where each cause burns.}
+{Area burned 1980--2025 by province or territory, split by cause.}
+{lightning causes 75--99\% of the area in every region with over 10~Mha burned.}
+
+\fig{fig10_ignition_maps}{fig:ignite}{Where fires start, by cause.}
+{Every fire start since 1950, one map per cause.}
+{lightning fires are remote; human fires follow people.}
+
+% ---------------------------------------------------------------- Q3
+\section{Q3: Do a few huge fires dominate, and has typical size changed?}
+Fire sizes span eight orders of magnitude, so Figure~\ref{fig:hist} uses a log scale. Most fires are tiny; nearly all the area comes from the few over 200~ha. Just 766 fires burned half of all the land burned since 1950.
+
+\fig{fig7_size_histogram}{fig:hist}{A few huge fires do almost all the burning.}
+{Share of fires (top) and of area (bottom) in each size band.}
+{5\% of fires burn 99\% of the area.}
+
+\fig{fig8_boxen_decade}{fig:boxen}{Escaped lightning fires have grown since 1980.}
+{Sizes of fires over 1~ha by decade and cause; $\rho$ is Spearman's correlation of yearly median size with year.}
+{the typical lightning fire has grown; human fires have not.}
+
+Has the typical fire grown? Because a quarter of records sit at exactly 0.1~ha, we use fires over 1~ha and correlate each year's median size with the year (Spearman's $\rho$). For lightning fires the median has grown since 1980 ($\rho = 0.68$, $p < 0.001$; 0.66 without 2023); for human fires it has not ($\rho = 0.28$, $p = 0.06$; Figure~\ref{fig:boxen}). Letting remote fires burn may explain part of this, but the data cannot show it.
+
+% ---------------------------------------------------------------- Q4
+\section{Q4: Where are the hotspots, and have they shifted?}
+Figure~\ref{fig:scars} maps the burn scars of 14,937 fires of 200~ha or more, one map per decade. The hotspot is a steady boreal belt from British Columbia to Quebec. It has not moved north, but it has spread west: BC's share rose from 1--5\% before 2010 to 21\% in 2020--24, moving the centre of burning about 370~km west. The 2020s burned 5.5~Mha a year, double the 2010s, but without 2023 the rate is 2.7~Mha, the same as before.
+
+\fig{fig15_decade_small_multiples}{fig:scars}{Half a century of burn scars, decade by decade.}
+{Burn scars of fires $\geq$200~ha per decade, labelled with the yearly rate and the decade total; red dot is the centre of burning.}
+{the belt holds its latitude but spreads west into BC.}
+
+Per unit of land, Saskatchewan burns hardest; the Northwest Territories, first by total area, is fourth (Figure~\ref{fig:rate}).
+
+\par\noindent\begin{minipage}{\linewidth}% fixed position: last Q4 figure sits right before the conclusions
+  \begin{minipage}[b]{4.75in}\includegraphics{fig11_burn_rate_map}\end{minipage}\hfill
+  \begin{minipage}[b]{\dimexpr\linewidth-4.95in\relax}
+    \captionof{figure}{Yearly area burned per 1,000~km$^2$ of land, 1980--2025. \emph{Supports:} the Prairies burn hardest per unit of land.}\label{fig:rate}
+  \end{minipage}
+\end{minipage}
+
+% ---------------------------------------------------------------- conclusions
+\section{Conclusions}
+Canada reports fewer fires, but a handful of huge lightning fires in the remote boreal belt decide each season, and that belt is spreading west (Figure~\ref{fig:info}).
+
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+& \textbf{What we conclude} & \textbf{Evidence} \\
+\midrule
+Q1 & About 77 fewer fires a year since 1980, but no trend in area burned. 2023 (17.6 Mha) doubled any other year; the season has not moved earlier. & Figs.~\ref{fig:trend}--\ref{fig:season} \\
+Q2 & People start 54\% of fires, in spring near towns; lightning starts 44\% in summer in the north but burns 84\% of the area. & Figs.~\ref{fig:waffle}--\ref{fig:ignite} \\
+Q3 & 5\% of fires burn 99\% of the area, and 766 fires burned half. Escaped lightning fires are getting larger; human fires are not. & Figs.~\ref{fig:hist}--\ref{fig:boxen} \\
+Q4 & The boreal belt holds its latitude but has spread west: BC's share rose to 21\% and the centre moved 370~km. & Figs.~\ref{fig:scars}--\ref{fig:rate} \\
+\bottomrule
+\end{tabularx}
+
+\textbf{What this means.} Counting fires is the wrong measure of Canada's fire problem: the few large, remote lightning fires decide each season, so monitoring and response capacity in the boreal north, and now in British Columbia, matter more than the national fire count. One record year is not yet a trend, but 2023 and 2025 show how far a single season can now reach.
+
+\textbf{Limitations.} Reporting is incomplete before 1980; two extreme years cannot prove a lasting change; trends are associations, not causes, and the tests do not model year-to-year autocorrelation. \textbf{Code.} \texttt{canada\_on\_fire.ipynb} reproduces every figure.
+
+{\scriptsize\renewcommand{\section}[2]{\vspace{0.2em}\noindent\textbf{\normalsize References}}%
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}\vspace{-4pt}
+\bibitem{cnfdb} Natural Resources Canada (2026). \emph{Canadian National Fire Database (CNFDB)}, points (2026-08-11) and polygons. \url{https://cwfis.cfs.nrcan.gc.ca/en/fire-history}
+\bibitem{hanes} Hanes, C.\,C., Wang, X., Jain, P., et al. (2019). Fire-regime changes in Canada over the last half century. \emph{Canadian Journal of Forest Research}, 49, 256--269. doi:10.1139/cjfr-2018-0293
+\bibitem{kirk} Kirk, A. (2019). \emph{Data Visualisation: A Handbook for Data Driven Design} (2nd ed.). SAGE.
+\end{thebibliography}}
+
+\end{document}

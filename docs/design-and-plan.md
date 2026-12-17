@@ -59,7 +59,7 @@ Sixteen figures of thirteen distinct types plus three gallery plates, against a 
 ## Visual system
 
 - **Page fit:** figures are drawn at the LaTeX text width of 6.5 in (letter, 1 in margins) and included at 100% scale, so 7–8.5pt figure text prints at 7–8.5pt.
-- **Type:** Inter (bundled, SIL Open Font Licence) so every machine renders the same figures. Titles 10.5pt bold, labels and ticks 8–8.5pt, notes and source lines 6.8–7pt grey.
+- **Type:** report text in Latin Modern (standard LaTeX); figures in DejaVu Sans (ships with Matplotlib), matching the team's other report; the website uses Inter. Titles 10.5pt bold, labels and ticks 8–8.5pt, notes and source lines 6.8–7pt grey.
 - **Colours:** Lightning `#C77700` (amber), Human `#1F5A99` (blue), Unknown `#2E9E6E` (green; dark theme `#26A878`; validated with the dataviz palette checker against both surfaces), context `#C9C9C9`, neutral `#A09A92`, ink `#222222`, accent `#B3261E` (record / focus). Sequential ramps use seaborn "rocket_r". All three cause colours pass the colour-blind and normal-vision separation checks in both themes. Gallery plates use rocket (light) and inferno (dark) ramps.
 - **Furniture:** no top or right spines, light horizontal grid only where values are read, direct labels instead of legends wherever possible.
 
@@ -83,5 +83,5 @@ Project/
 
 1. Done: data module, style, figures, notebook, reproducibility check, website.
 2. Done: expert review of our work and the teammates' drafts; adopted their strongest ideas (location-based provinces, official-totals check, per-year normalisation, normalised choropleth, concentration callout, conclusions section) and fixed every must-fix item.
-3. Done: LaTeX report `report/report.tex` (12pt, title page, 8 body pages). Report Figures 1–11 are site figures 1, 2, 3, 5, 7, 8, 9, 10, 12, 13 and 15; the treemap, the province share bars, the concentration curve, the decade small multiples and the coverage heatmap stay on the site and in the notebook.
+3. Done: LaTeX report `report/COMP6934_Group15_Project_Report.tex` (12pt, title page, 8 body pages). Report Figures 1–10 are site figures 1, 3, 5, 7, 8, 9, 10, 12, 14 and 15; the ranked years, treemap, province share bars, concentration curve, all-decades overlay map and coverage heatmap stay on the site and in the notebook.
 4. Final consistency pass across report, notebook and website.

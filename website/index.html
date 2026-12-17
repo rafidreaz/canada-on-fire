@@ -780,7 +780,6 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
       margin: L.margin || { l: 64, r: 16, t: 24, b: 48 }
     });
     if (id === "c3_treemap" || id === "c2_heatmap") L.margin = { l: id === "c2_heatmap" ? 44 : 4, r: 4, t: 8, b: 32 };
-    if (id === "c5_months") L.margin = { l: 40, r: 40, t: 48, b: 32 };
     if (id === "c13_share") {
       L.showlegend = false;
       if (narrow()) {                                   // two panels share a phone width: shorter titles, no touching ticks
@@ -842,7 +841,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
     if (!host || host.querySelector(".dt")) return;
     const { head, rows } = tableFor(specs[id], id);
     const dp = head.map((_, j) => Math.max(0, ...rows.map(r => decs(r[j]))));
-    host.insertAdjacentHTML("afterbegin", `<details class="why dt"><summary>Data table</summary><div class="tablewrap"><table class="data"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, j) => `<td>${j ? fmt(v, dp[j]) : v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`);
+    const why = host.querySelector("details.why"); (why ? why : host).insertAdjacentHTML(why ? "beforebegin" : "beforeend", `<details class="why dt"><summary>Data table</summary><div class="tablewrap"><table class="data"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, j) => `<td>${j ? fmt(v, dp[j]) : v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`);
   }
 
   function render(id) {
@@ -861,7 +860,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   function renderAll() { ids.filter(id => drawn.has(id)).forEach(render); drawRamp(); drawStripes(); }
 
   // one retry per file, so a dropped connection does not leave an empty chart
-  const V = "v2.7";                                   // bump on every deploy: cached data never mixes with new code
+  const V = "v2.8";                                   // bump on every deploy: cached data never mixes with new code
   const getJSON = u => { const url = u + "?" + V; return fetch(url).catch(() => fetch(url)).then(r => r.json()); };
   Promise.all([
     getJSON("data/summary.json").then(s => { drawWaffles(s); drawTopYears(s); drawStripes(s); }),
