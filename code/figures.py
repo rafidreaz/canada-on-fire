@@ -93,7 +93,7 @@ def fig1_trend(df):
     a2.set_title("Number of fires", fontsize=8.5, fontweight="bold", color=st.INK, pad=4)
 
     fig.subplots_adjust(top=0.823, bottom=0.11, left=0.09, right=0.9)
-    st.headline(fig, "Fewer fires each year, but the worst seasons are extreme: 2023 and 2025 lead the record",
+    st.headline(fig, "Fewer fires, but extreme seasons: 2023 and 2025 lead the record",
                 "Canada, 1950–2025. Grey: each year. Bold: 10-year average.",
                 y=0.995)
     st.source_note(fig)
@@ -963,8 +963,7 @@ def fig15_decade_small_multiples(df):
     fig.subplots_adjust(top=0.737, bottom=0.079, left=0.0, right=1.0, wspace=0.03, hspace=0.25)
     st.headline(fig, "Decade by decade, the fire belt holds its latitude but spreads west into BC",
                 "Burn scars of fires ≥ 200 ha, one map per decade, BC shaded. Red dot: centre of burning.", y=0.995)
-    st.source_note(fig, "Source: CNFDB burned-area polygons, NRCan; provinces: Natural Earth. Lambert conformal "
-                   "conic projection. 1970s polygons are the least complete.")
+    st.source_note(fig, "Source: CNFDB burned-area polygons, NRCan; provinces: Natural Earth. 1970s polygons are least complete.")
     shift_km = abs(cen.loc[2020, "x"] - cen.loc[1980, "x"]) / 1000
     return fig, dict(mha_per_year=cen.mha_per_year.round(2).to_dict(), total_mha=tot.round(1).to_dict(),
                      bc_share=bc_share.round(3).to_dict(), no2023=round(no23, 2), n_scars=len(scars),
@@ -1230,7 +1229,7 @@ def fig20_infographic(df):
     fig.text(0.815, 0.555, "shift west of the fire\ncentre since the 1980s",
              va="top", fontsize=6.8, color=st.INK, linespacing=1.25)
 
-    st.headline(fig, "Canada's wildfires in one picture: rare, huge, lightning-driven, moving west", y=0.92)
+    st.headline(fig, "Canada's wildfires: rare, huge, lightning-driven, moving west", y=0.92)
     st.source_note(fig, "Source: CNFDB points and burned-area polygons, NRCan; provinces: Natural Earth. "
                    "Canada on Fire, COMP 6934 Group 15.")
     return fig, dict(record_mha=rec.max() / 1e6, lightning_area=sh_a["Lightning"], n_half=n_half,

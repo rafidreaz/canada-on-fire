@@ -109,6 +109,17 @@ table.data th { font: 600 0.72rem/1.2 var(--f-data); letter-spacing: 0.06em; tex
 .hero-map { position: relative; }
 .stack { position: relative; width: 100%; aspect-ratio: 1 / 0.68; max-width: 100%; }
 .stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.45s ease; }
+.inset { position: absolute; top: 2%; right: 1.5%; width: clamp(9.5rem, 24%, 14rem); padding: 0.45rem 0.55rem 0.35rem; background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line); border-radius: 6px; font-size: 0.68rem; color: var(--ink); }
+.inset .it { margin: 0 0 0.3rem; font-weight: 600; }
+.inset .bars { display: flex; align-items: flex-end; gap: 0.3rem; height: 4.6rem; }
+.inset .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; transition: opacity 0.3s; }
+.inset .col.off { opacity: 0.22; }
+.inset .col b { font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 0.1rem; }
+.inset .bar { width: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 2px 2px 0 0; background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 4px); }
+.inset .bar span { display: block; background: var(--c); border-radius: 2px 2px 0 0; }
+.inset .col em { font-style: normal; color: var(--muted); margin-top: 0.15rem; }
+.inset .nt { margin: 0.25rem 0 0; color: var(--muted); min-height: 1em; }
+@media (max-width: 640px) { .inset { font-size: 0.6rem; width: 42%; } .inset .bars { height: 3.2rem; } }
 .t-dark { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .t-light { display: none; } :root:not([data-theme="light"]) .t-dark { display: block; } }
 :root[data-theme="dark"] .t-light { display: none; }
@@ -278,7 +289,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
     <div class="wide">
       <figure class="plate paper" style="margin-inline:0">
         <header><p class="eyebrow">Infographic · Figure 1 of the printed report</p></header>
-        <img src="img/infographic.png" alt="Infographic in four panels: 17.6 million hectares burned in 2023, twice any other year; lightning burns 84% of the land though people start most fires; 766 fires (0.19%) burned half of all land since 1950; the centre of burning moved about 370 km west since the 1980s." style="width:100%;height:auto;border-radius:4px;background:#fff">
+        <img src="img/infographic.svg" alt="Infographic in four panels: 17.6 million hectares burned in 2023, twice any other year; lightning burns 84% of the land though people start most fires; 766 fires (0.19%) burned half of all land since 1950; the centre of burning moved about 370 km west since the 1980s." style="width:100%;height:auto;border-radius:4px;background:#fff">
       </figure>
     </div>
   </section>
@@ -610,8 +621,20 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
     if (meta) {
       const total = DECADES.slice(0, k + 1).reduce((s, d) => s + (meta.decade_mha[d] || 0), 0);
       readout.textContent = `1972–${k === 5 ? "2024" : DECADES[k] + 9}: ${total.toFixed(1)} Mha mapped · ${DLABEL[k]}: ${meta.centres[k].mha_yr.toFixed(1)} Mha a year`;
-      drawCentres(k);
+      drawCentres(k); drawInset(k);
     }
+  }
+  // inset bar chart: area burned a year by decade; bars fill in as the slider advances
+  function drawInset(k) {
+    const el = document.getElementById("rateInset"); if (!el || !meta) return;
+    const cols = meta.decade_colors[isDark() ? "dark" : "light"];
+    const v = meta.centres.map(c => c.mha_yr), mx = Math.max(...v);
+    const short = ["70s", "80s", "90s", "00s", "10s", "20s"];
+    el.innerHTML = `<p class="it">Mha burned a year</p><div class="bars">` + v.map((x, i) => {
+      const solid = i === 5 ? meta.no2023 / x * 100 : 100;          // 2020s: the part added by 2023 is hatched
+      return `<div class="col${i <= k ? "" : " off"}"><b>${x.toFixed(1)}</b>` +
+        `<div class="bar" style="height:${x / mx * 100}%;--c:${cols[i]}"><span style="height:${solid}%"></span></div><em>${short[i]}</em></div>`;
+    }).join("") + `</div><p class="nt">${k >= 5 ? `Hatched: 2023 alone. Without it, ${meta.no2023.toFixed(1)}` : "&nbsp;"}</p>`;
   }
   slider.addEventListener("input", () => showDecade(+slider.value));
   const play = document.getElementById("play");
@@ -627,6 +650,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   });
   function drawRamp() {
     if (!meta) return;
+    drawInset(curK);
     const th = isDark() ? "dark" : "light";
     const cols = meta.decade_colors[th];
     document.getElementById("ramp").innerHTML =
@@ -674,7 +698,8 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
     ["heroStack", "scarStack", "dotStack", "rateStack"].forEach(id =>
       document.getElementById(id).style.aspectRatio = `1 / ${m.aspect}`);
     document.getElementById("scarStack").insertAdjacentHTML("beforeend",
-      `<svg class="overlay" id="centreSvg" viewBox="0 0 100 ${(100 * m.aspect).toFixed(2)}" preserveAspectRatio="none" aria-hidden="true"></svg>`);
+      `<svg class="overlay" id="centreSvg" viewBox="0 0 100 ${(100 * m.aspect).toFixed(2)}" preserveAspectRatio="none" aria-hidden="true"></svg>` +
+      `<div class="inset" id="rateInset" role="img" aria-label="Area burned per year by decade, million hectares: ${m.centres.map((c, i) => DLABEL[i] + " " + c.mha_yr.toFixed(1)).join(", ")}; 2020s without 2023: ${m.no2023.toFixed(1)}"></div>`);
     showDecade(5); drawRamp(); drawMultiples(m);
   }
   function drawTopYears(s) {
@@ -838,7 +863,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   function renderAll() { ids.filter(id => drawn.has(id)).forEach(render); drawRamp(); drawStripes(); }
 
   // one retry per file, so a dropped connection does not leave an empty chart
-  const V = "v2.5";                                   // bump on every deploy: cached data never mixes with new code
+  const V = "v2.6";                                   // bump on every deploy: cached data never mixes with new code
   const getJSON = u => { const url = u + "?" + V; return fetch(url).catch(() => fetch(url)).then(r => r.json()); };
   Promise.all([
     getJSON("data/summary.json").then(s => { drawWaffles(s); drawTopYears(s); drawStripes(s); }),

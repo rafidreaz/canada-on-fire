@@ -407,5 +407,19 @@ ramp_hex = {t: [matplotlib.colors.to_hex(c) for c in v] for t, v in ramps.items(
 (WEB / "data" / "map_meta.json").write_text(json.dumps(dict(
     aspect=H_IN / W_IN, decade_colors=ramp_hex, centres=centres, rate_bins=BINS,
     rate_colors=rate_ramps, rate=pr.rate.round(0).to_dict(),
-    decade_mha=(scars.groupby("dec").SIZE_HA.sum() / 1e6).round(1).to_dict())))
+    decade_mha=(scars.groupby("dec").SIZE_HA.sum() / 1e6).round(1).to_dict(),
+    no2023=round(float(scars[(scars.dec == 2020) & (scars.YEAR != 2023)].SIZE_HA.sum()
+                       / scars[(scars.dec == 2020) & (scars.YEAR != 2023)].YEAR.nunique() / 1e6), 2))))
+# ---- infographic for the web: vector (SVG), in the site's own typeface -----------
+import matplotlib as mpl
+from matplotlib import font_manager
+import figures as F
+with mpl.rc_context():
+    for ttf in st.FONT_DIR.glob("Inter-*.ttf"):
+        font_manager.fontManager.addfont(str(ttf))
+    mpl.rcParams.update({"font.sans-serif": ["Inter", "DejaVu Sans"], "svg.fonttype": "path"})  # text as outlines: no font needed
+    fig, _ = F.fig20_infographic(df)
+    fig.savefig(WEB / "img" / "infographic.svg", bbox_inches="tight", pad_inches=0.04, facecolor="white")
+    plt.close(fig)
+
 print("website assets written to", WEB)
