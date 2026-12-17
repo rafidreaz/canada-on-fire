@@ -267,7 +267,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   <section class="gutter" id="intro">
     <div class="col prose">
       <p class="eyebrow">Why this data</p>
-      <p>Wildfire is now Canada's most visible environmental problem, and 2023 was the largest season on record. The headlines rarely show the longer pattern. We used the <strong>Canadian National Fire Database (CNFDB)</strong>, maintained by the Canadian Forest Service, Natural Resources Canada: every reported fire since 1950 with its location, date, final size and cause, plus mapped burn perimeters from 1972 to 2024.</p>
+      <p>Wildfire has become one of Canada's most visible environmental problems, and 2023 was the biggest season on record. News stories cover one season at a time, so we wanted to see the longer pattern. We used the <strong>Canadian National Fire Database (CNFDB)</strong>, maintained by the Canadian Forest Service, Natural Resources Canada: every reported fire since 1950 with its location, date, final size and cause, plus mapped burn perimeters from 1972 to 2024.</p>
       <p>Each chart below makes one point and answers one of four questions:</p>
       <ol class="qs">
         <li>Is the area burned each year increasing, and how unusual was 2023?</li>
@@ -276,30 +276,36 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         <li>Where are Canada's wildfire hotspots, and have they shifted?</li>
       </ol>
     </div>
+    <div class="wide">
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Infographic · the story in one picture</p><h3>Rare, huge, lightning-driven, moving west</h3><p class="sub">Four numbered panels, read left to right: one finding per question, all drawn from the same CNFDB records. This is Figure 1 of the printed report; the sections below build up the evidence for each panel.</p></header>
+        <img src="img/infographic.png" alt="Infographic in four panels: 17.6 million hectares burned in 2023, twice any other year; lightning burns 84% of the land though people start most fires; 766 fires (0.19%) burned half of all land since 1950; the centre of burning moved about 370 km west since the 1980s." style="width:100%;height:auto;border-radius:4px;background:#fff">
+      </figure>
+    </div>
   </section>
 
   <!-- ===================== Q1 ===================== -->
   <section class="gutter" id="q1">
     <div class="col">
       <div class="qhead"><span class="qn">Q1</span><p class="eyebrow">Trend and the 2023 season</p><h2>Fewer fires, extreme seasons</h2></div>
-      <div class="prose"><p>The number of fires reported each year peaked in the early 1990s and has fallen since, a clear decline. Area burned does not follow a straight line: it has no statistically significant trend since 1980, but it swings hard, and the two largest years on record are recent. 2023 burned <strong>17.6 million hectares</strong>, twice any other year, and 2025 burned <strong>8.7 million</strong>.</p></div>
+      <div class="prose"><p>The number of fires reported each year peaked in the early 1990s and has been falling ever since. Area burned is a different story. It has no statistically significant trend since 1980, but it jumps around a lot, and the two biggest years on record are both recent. 2023 burned <strong>17.6 million hectares</strong>, twice any other year, and 2025 burned <strong>8.7 million</strong>. Leave those extremes out and the result is the same (1980–2022: Kendall p = 0.56). Two extreme years are not enough to show a lasting break.</p></div>
     </div>
     <div class="wide">
       <figure class="plate" style="margin-inline:0">
         <header><p class="eyebrow">Figure 1 · Line chart</p><h3>Fire counts fall; area burned swings, with 2023 and 2025 on top</h3><p class="sub">Canada, 1950–2025. Grey: yearly totals. Colour: trailing 10-year average. Shaded: incomplete reporting before 1980.</p></header>
         <div class="chart" id="c1_trend" role="img" aria-label="Line charts, 1950 to 2025: the number of fires peaks around 1990 and falls; area burned is volatile, with 2023 at 17.6 million hectares and 2025 at 8.7 million the two largest years"></div>
         <footer>
-          <p>Trend tests over 1980–2025, when reporting is complete: fires fell by 77 a year (95% CI 45 to 116 fewer, Kendall p &lt; 0.001); area burned has no significant trend (Kendall τ = 0.17, p = 0.10). The rise in the 10-year average comes from a few extreme recent years, not a steady climb.</p>
+          <p>Trend tests over 1980–2025, when reporting is complete: fires fell by 77 a year (95% CI 45 to 116 fewer, Kendall p &lt; 0.001); area burned has no significant trend (Kendall τ = 0.17, p = 0.10). The 10-year average only rises because of a few extreme recent years.</p>
           <details class="why"><summary>Data table: ten largest years</summary><div class="tablewrap" id="topYears"></div></details>
-          <details class="why"><summary>Why this chart</summary><div><p>Time has a meaningful order, so a line shows the trend (Lecture 3). Two aligned panels, each with a zero baseline, replace a dual-axis chart, which would let either line be slid up or down to fake a crossing.</p><p>Grey context and a coloured average apply the course's angle, frame and focus. The shading stops the early rise in counts, an artefact of reporting, from reading as a real trend. A trend test backs each claim, so the title says only what the data supports.</p></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>Time has a meaningful order, so a line shows the trend. Two aligned panels, each with a zero baseline, replace a dual-axis chart, which would let either line be slid up or down to fake a crossing.</p><p>Grey context and a coloured average apply the course's angle, frame and focus. The shading stops the early rise in counts, an artefact of reporting, from reading as a real trend. A trend test backs each claim, so the title says only what the data supports.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
         <header><p class="eyebrow">Figure 2 · Ranked bar chart</p><h3>2023 stands alone: twice the next-worst year, nine times a typical one</h3><p class="sub">Area burned in each year since complete reporting began (1980–2025), ranked from largest to smallest. Red: 2023. Labelled: 2025.</p></header>
         <div class="chart" id="c12_ranked" role="img" aria-label="Ranked bars of area burned per year, 1980 to 2025: 2023 at 17.6 million hectares is 2.0 times the next year, 2025 at 8.7 million, and 9 times the median year of 1.9 million"></div>
         <footer>
-          <p>2023 (17.6 Mha) is 2.0x the next-worst year and 9x the median year (1.9 Mha). The next three are 1989, 1995 and 1981, so 2025 is the only other recent year near the top.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>Figure 1 shows when; this chart answers how unusual. Sorting the years by size turns 'record' into a distance you can see: the gap between the first bar and the rest (Lecture 3, ranked bars). Only 2023 and 2025 carry colour, and the dotted line marks a typical year. A box plot would hide which year is which.</p></div></details>
+          <p>2023 (17.6 Mha) is 2.0× the next-worst year and 9× the median year (1.9 Mha). The next three are 1989, 1995 and 1981, so 2025 is the only other recent year near the top.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Figure 1 shows when; this chart answers how unusual. Sorting the years by size turns 'record' into a distance you can see: the gap between the first bar and the rest (ranked bars). Only 2023 and 2025 carry colour, and the dotted line marks a typical year. A box plot would hide which year is which.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
@@ -315,7 +321,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         <div class="chart" id="c3_treemap" role="img" aria-label="Treemap of area burned in 2023: Quebec 4.3, Northwest Territories 4.3, Alberta 3.2, BC 2.9 and Saskatchewan 1.8 million hectares"></div>
         <footer>
           <p>Quebec and the Northwest Territories, 4.3 million hectares each, made up half of 2023. Alberta, British Columbia and Saskatchewan added 1.8–3.2 million each; the five together hold 93% of the year.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>This is a part-to-whole question with 13 parts. A treemap handles many parts better than a pie or sunburst (Lecture 8). Colour marks only the five tiles over 1.5 million hectares and does not repeat the size. Fires are placed by where they burned, so Parks Canada fires count in their province.</p></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>This is a part-to-whole question with 13 parts. A treemap handles many parts better than a pie or sunburst. Colour marks only the five tiles over 1.5 million hectares and does not repeat the size. Fires are placed by where they burned, so Parks Canada fires count in their province.</p></div></details>
         </footer>
       </figure>
     </div>
@@ -325,14 +331,14 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   <section class="gutter" id="q2">
     <div class="col">
       <div class="qhead"><span class="qn">Q2</span><p class="eyebrow">Lightning vs people</p><h2>Two causes, two different problems</h2></div>
-      <div class="prose"><p>People start most fires, but they start them where they can be reached and put out. Lightning starts fewer fires, in remote forest in midsummer, and those are the fires that grow.</p></div>
+      <div class="prose"><p>People start most fires, but usually close to roads and towns, where crews can reach them quickly. Lightning starts fewer fires, deep in the forest in midsummer, and those are the ones that grow.</p></div>
     </div>
     <div class="wide">
       <figure class="plate" style="margin-inline:0">
         <header><p class="eyebrow">Figure 5 · Waffle charts</p><h3>People start most fires; lightning burns most of the land</h3><p class="sub">Each square is 1% of all fires (left) or of all hectares burned (right), 1950–2025.</p></header>
         <div class="waffles" id="waffles"></div>
         <footer>
-          <details class="why"><summary>Why this chart</summary><div><p>The story is two part-to-whole splits side by side. Waffles make percentages countable and always total 100 (Lecture 8). Squares are rounded with the largest-remainder method so each grid holds exactly 100.</p></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>The story is two part-to-whole splits side by side. Waffles make percentages countable and always total 100. Squares are rounded with the largest-remainder method so each grid holds exactly 100.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
@@ -341,7 +347,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         <div class="chart" id="c13_share" role="img" aria-label="Paired 100 percent bars of cause shares by province: lightning's share of area exceeds its share of fires by 17 to 68 points everywhere except New Brunswick and Nova Scotia"></div>
         <footer>
           <p>Nationally lightning starts 44% of fires but burns 84% of the area. The gap is widest in Newfoundland and Labrador (68 points). Only in New Brunswick and Nova Scotia, where people start almost every fire, does it close.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>The waffles give the national split; this asks whether it holds everywhere. Paired 100% bars share one category axis, so each row reads left to right as fires, then area (Lecture 8, part-to-whole). Absolute totals are in Figure 8; here every region gets the same width so small ones are not lost.</p></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>The waffles give the national split; this asks whether it holds everywhere. Paired 100% bars share one category axis, so each row reads left to right as fires, then area (part-to-whole). Absolute totals are in Figure 8; here every region gets the same width so small ones are not lost.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
@@ -349,15 +355,15 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         <div class="chart" id="c5_radar" role="img" aria-label="Radar chart of the monthly share of fires: human fires peak in May, lightning fires peak in July"></div>
         <footer>
           <p>42% of human-caused fires start in spring (March–May); 90% of lightning fires start in summer (June–August).</p>
-          <details class="why"><summary>Why this chart</summary><div><p>Months are cyclic, and a closed radar line keeps December next to January (Lecture 11). A rose (polar bar) chart was rejected because its area grows with the square of the value and exaggerates the peaks; for the same reason the shapes here are lines without a fill.</p></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>Months are cyclic, and a closed radar line keeps December next to January. A rose (polar bar) chart was rejected because its area grows with the square of the value and exaggerates the peaks; for the same reason the shapes here are lines without a fill.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
-        <header><p class="eyebrow">Figure 8 · Ranked stacked bars</p><h3>Lightning burns most of the land in every major fire region</h3><p class="sub">Total area burned 1950–2025 by the province or territory where the fire burned, and by cause. Ranked, zero baseline.</p></header>
-        <div class="chart" id="c6_bars" role="img" aria-label="Stacked bars of total area burned by province and cause: the Northwest Territories lead with 38 million hectares, 96 percent from lightning"></div>
+        <header><p class="eyebrow">Figure 8 · Ranked stacked bars</p><h3>Lightning burns most of the land in every major fire region</h3><p class="sub">Total area burned 1980–2025 (the same years as the trend tests and Figure 15) by the province or territory where the fire burned, and by cause. Ranked, zero baseline.</p></header>
+        <div class="chart" id="c6_bars" role="img" aria-label="Stacked bars of total area burned 1980 to 2025 by province and cause: the Northwest Territories lead with 31 million hectares, 99 percent from lightning"></div>
         <footer>
-          <p>The Northwest Territories burned 38 million hectares, 96% of it from lightning, and in every region with over 10 million hectares burned, lightning caused 73–96% of the area. Nova Scotia, New Brunswick and PEI together burned under 0.2 million (their records start in 1960, 1980 and 2018).</p>
-          <details class="why"><summary>Why this chart</summary><div><p>Comparing magnitudes across 13 categories is a bar chart's job. Bars are ranked rather than alphabetical and start at zero (Lecture 3). A map of the same totals would let large territories dominate by size alone.</p></div></details>
+          <p>Since 1980 the Northwest Territories burned 31 million hectares, 99% of it from lightning, and in every region with over 10 million hectares burned, lightning caused 75–99% of the area. Nova Scotia, New Brunswick and PEI together burned 0.15 million (PEI reports only from 2018).</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Comparing magnitudes across 13 categories is a bar chart's job. Bars are ranked rather than alphabetical and start at zero. A map of the same totals would let large territories dominate by size alone.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
@@ -369,7 +375,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         <div class="stack" id="dotStack" role="img" aria-label="Dot maps of fire starts: lightning starts spread across the remote boreal interior; human starts follow roads, rivers and the populated south"></div>
         <footer>
           <p>Lightning starts spread across the boreal interior. Human starts trace highways, rivers, rail lines and the populated south.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>A geographic scatter with tiny, translucent dots lets density draw the pattern (Lectures 3 and 12, overplotting). Showing one cause at a time on an identical extent works as small multiples. One map with two colours would mix and overplot.</p></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>A geographic scatter with tiny, translucent dots lets density draw the pattern (overplotting). Showing one cause at a time on an identical extent works as small multiples. One map with two colours would mix and overplot.</p></div></details>
         </footer>
       </figure>
     </div>
@@ -379,15 +385,15 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   <section class="gutter" id="q3">
     <div class="col">
       <div class="qhead"><span class="qn">Q3</span><p class="eyebrow">Extremes</p><h2>A few huge fires do almost all the burning</h2></div>
-      <div class="prose"><p>Most fires stay small: 69% of fires with a recorded size are under one hectare. The area burned comes from the rare fires that escape, and since 1980 the escaped lightning fires have been getting larger.</p></div>
+      <div class="prose"><p>Most fires stay small: 69% of fires with a recorded size are under one hectare. Nearly all the burned land comes from the rare fires that get away, and since 1980 the lightning fires that get away have been getting bigger.</p></div>
     </div>
     <div class="wide">
       <figure class="plate" style="margin-inline:0">
         <header><p class="eyebrow">Figure 10 · Mirrored histogram</p><h3>5.3% of fires, 98.9% of the area</h3><p class="sub">408,419 fires with a recorded size, log scale: share of fires (top) and share of area burned (bottom) in each size band. Red: 200 ha and larger.</p></header>
         <div class="chart" id="c7_hist" role="img" aria-label="Mirrored histogram of fire sizes: most fires are under 1 hectare, but fires of 200 hectares or more hold 98.9 percent of the area"></div>
         <footer>
-          <p>The largest 1% of fires burned 83% of the area. The spike near 0.1 ha is a recording habit: small fires are often logged at that size. A further 40,028 fires recorded as 0 ha are left out of this chart.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>A histogram shows the shape of a distribution (Lecture 7), and fire size spans eight orders of magnitude, so the axis is logarithmic. Both panels are percentages, so mirroring them is not a dual axis. Bins are aligned so that 200 ha, the CNFDB large-fire threshold, is an edge.</p></div></details>
+          <p>The largest 1% of fires burned 83% of the area. The spike near 0.1 ha is most likely a recording habit, since small fires are often logged at that size. A further 40,028 fires recorded as 0 ha are left out of this chart.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>A histogram shows the shape of a distribution, and fire size spans eight orders of magnitude, so the axis is logarithmic. Both panels are percentages, so mirroring them is not a dual axis. Bins are aligned so that 200 ha, the CNFDB large-fire threshold, is an edge.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
@@ -402,8 +408,8 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         <header><p class="eyebrow">Figure 12 · Line chart of yearly medians</p><h3>Since 1980 the typical escaped lightning fire has grown; human fires have not</h3><p class="sub">Median size of fires that grew past 1 ha, each year 1980–2025. Log scale.</p></header>
         <div class="chart" id="c8_medians" role="img" aria-label="Yearly median size of escaped fires, 1980 to 2025: lightning medians rise from under 10 hectares to about 50; human medians stay near 3 to 4 hectares"></div>
         <footer>
-          <p>Rank correlation with year (Spearman): lightning ρ = 0.68 (p &lt; 0.001; 0.66 with 2023 removed), human ρ = 0.28 (p = 0.06, not significant). Larger recorded fires may partly reflect policy, since remote fires are often left to burn, and better satellite mapping.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>The printed report shows the full distribution in each decade as a boxen plot (Lecture 12), which keeps the heavy tail visible. Here we plot the yearly medians that the trend test uses, so the picture and the statistic come from the same numbers. Starting in 1980 avoids the incomplete early reporting; the 2020s are a partial decade.</p></div></details>
+          <p>Rank correlation with year (Spearman): lightning ρ = 0.68 (p &lt; 0.001; 0.66 with 2023 removed), human ρ = 0.28 (p = 0.06, not significant). Part of the rise may come from policy, since remote fires are often watched rather than fought, and from better satellite mapping.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The printed report shows the full distribution in each decade as a boxen plot, which keeps the heavy tail visible. Here we plot the yearly medians that the trend test uses, so the picture and the statistic come from the same numbers. Starting in 1980 avoids the incomplete early reporting; the 2020s are a partial decade.</p></div></details>
         </footer>
       </figure>
     </div>
@@ -412,8 +418,8 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   <!-- ===================== Q4 ===================== -->
   <section class="gutter" id="q4">
     <div class="col">
-      <div class="qhead"><span class="qn">Q4</span><p class="eyebrow">Geography</p><h2>A stable belt that burns harder, and further west</h2></div>
-      <div class="prose"><p>Fifty years of burn scars trace one belt of boreal forest from Yukon to Quebec. Its latitude has not changed: the area-weighted centre of burning stayed between 57.7 and 59.7°N in every decade. What changed is how much burns, and where along the belt. Mapped burning per year doubled in the 2020s, and the centre moved about 370 km west. Scrub through the decades to watch the scars accumulate and the centre move.</p></div>
+      <div class="qhead"><span class="qn">Q4</span><p class="eyebrow">Geography</p><h2>A stable belt that spreads west</h2></div>
+      <div class="prose"><p>Fifty years of burn scars trace one belt of boreal forest from Yukon to Quebec. Its latitude has not changed: the area-weighted centre of burning stayed between 57.7 and 59.7°N in every decade. It has spread west, though: British Columbia held 1–5% of the mapped area until the 2000s, then 14% in the 2010s and 21% in 2020–24, pulling the centre about 370 km west. Mapped burning per year doubled in the 2020s, but that is 2023 alone; without it the 2020s average 2.7 Mha a year, the same as the 2010s. Drag the slider through the decades to watch the scars build up and the centre move.</p></div>
     </div>
     <div class="wide">
       <figure class="plate" style="margin-inline:0">
@@ -432,11 +438,11 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
-        <header><p class="eyebrow">Figure 14 · Small multiples</p><h3>Every decade burns the same belt; the 2020s burned it twice as hard</h3><p class="sub">Mapped burn perimeters, one decade per map, same extent and scale. Dot: area-weighted centre of burning. Top right: mapped area per year.</p></header>
+        <header><p class="eyebrow">Figure 14 · Small multiples</p><h3>Every decade burns the same belt, but it spreads west into BC</h3><p class="sub">Mapped burn perimeters, one decade per map, same extent and scale. Dot: area-weighted centre of burning. Top right: mapped area per year.</p></header>
         <div class="multiples" id="multiples" role="img" aria-label="Six maps of burn scars by decade, 1970s to 2020s: the same boreal belt each time; mapped area per year is 1.3, 2.7, 2.5, 1.6, 2.8 and 5.5 million hectares"></div>
         <footer>
-          <p>The belt sits in the same place in every decade. The 2020s (2020–24) average 5.5 Mha of mapped burning a year, double any earlier decade; the 1970s polygons are the least complete.</p>
-          <details class="why"><summary>Why this chart</summary><div><p>The animated map in Figure 13 layers newer scars over older ones, so earlier decades are partly hidden. Small multiples (Lectures 3 and 12) show each decade on its own identical map, so the eye compares like with like. Normalising to area per year keeps the short decades (1972–79, 2020–24) fair.</p></div></details>
+          <p>The belt sits at the same latitude in every decade, while BC's share of the burning climbs from 1–5% to 21% in 2020–24. The 2020s average 5.5 Mha of mapped burning a year, but only because of 2023; without it, 2.7 Mha, the same as the 2010s. The 1970s polygons are the least complete.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The animated map in Figure 13 layers newer scars over older ones, so earlier decades are partly hidden. Small multiples show each decade on its own identical map, so the eye compares like with like. Normalising to area per year keeps the short decades (1972–79, 2020–24) fair.</p></div></details>
         </footer>
       </figure>
       <figure class="plate" style="margin-inline:0">
@@ -455,7 +461,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   <section class="gutter" id="gallery">
     <div class="col">
       <div class="qhead art"><span class="qn">◎</span><p class="eyebrow">Gallery</p><h2>The same data, drawn to be seen</h2></div>
-      <div class="prose"><p>Three plates that trade precise reading for the whole picture at once. Each encodes real values from the same records as the charts above, and each sits next to an exact chart that answers the same question.</p></div>
+      <div class="prose"><p>These three plates give up exact reading so you can take in the whole picture at once. Each one draws real values from the same records as the charts above, and each has an exact chart above that answers the same question.</p></div>
     </div>
     <div class="wide">
       <figure class="plate" style="margin-inline:0">
@@ -492,10 +498,10 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   <section class="gutter" id="findings">
     <div class="col"><div class="qhead"><span class="qn">→</span><p class="eyebrow">Conclusions</p><h2>What the data says</h2></div></div>
     <div class="wide answers">
-      <article><span class="qn">Q1</span><h3>Fewer fires, extreme seasons</h3><p>Fire counts have fallen since 1980 (p &lt; 0.001). Area burned has no significant linear trend, but the two largest years on record are recent: 2023 (17.6 Mha, with a record May, burning in five jurisdictions at once) and 2025 (8.7 Mha). 2023 was not an isolated spike. Evidence: Figures 1–4.</p></article>
-      <article><span class="qn">Q2</span><h3>Different causes, different fires</h3><p>Human fires are frequent, spring-time and close to people. Lightning fires are fewer, midsummer and remote, and cause 84% of the area burned. Evidence: Figures 5–9.</p></article>
+      <article><span class="qn">Q1</span><h3>Fewer fires, extreme seasons</h3><p>Fire counts have fallen since 1980 (p &lt; 0.001). Area burned has no significant linear trend, but the two largest years on record are recent: 2023 (17.6 Mha, with a record May and big fires in five provinces and territories at once) and 2025 (8.7 Mha). The season itself has not started earlier, so 2023 looks exceptional rather than the end of a slow shift. Evidence: Figures 1–4.</p></article>
+      <article><span class="qn">Q2</span><h3>Different causes, different fires</h3><p>Human fires are common, start in spring and stay close to people. Lightning fires are fewer, come in midsummer in remote forest, and cause 84% of the area burned. Evidence: Figures 5–9.</p></article>
       <article><span class="qn">Q3</span><h3>The tail is the story</h3><p>Fires of 200 ha or more are 5.3% of fires but 98.9% of the area. Since 1980 the yearly median escaped lightning fire has risen (Spearman ρ = 0.68, p &lt; 0.001); human fires show no significant change. Evidence: Figures 10–12.</p></article>
-      <article><span class="qn">Q4</span><h3>A stable belt, burning harder and further west</h3><p>The belt has not moved north, but mapped burning per year doubled in the 2020s and its centre moved about 370 km west. Per unit of land, the Prairie provinces burn hardest. Evidence: Figures 13–15.</p></article>
+      <article><span class="qn">Q4</span><h3>A stable belt that spreads west</h3><p>The belt has not moved north, but it has spread west into BC, and its centre moved about 370 km west. The 2020s rate doubled only because of 2023. Per unit of land, the Prairie provinces burn hardest. Evidence: Figures 13–15.</p></article>
     </div>
   </section>
 
@@ -522,8 +528,9 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
       <div><h4>Tools</h4><ul>
         <li>Python: pandas, Matplotlib and Seaborn for the printed figures; Plotly Express for this site; GeoPandas for the maps.</li>
         <li>Every figure is reproducible from one notebook (<code>canada_on_fire.ipynb</code>), which holds each figure's full code.</li>
+        <li>Team: Md. Omar Shohid Khan, Md Rafid Reaz and Sumaiya Islam Shondhy contributed equally to data preparation, analysis, figures and writing.</li>
         <li>Code: <a href="https://github.com/rafidreaz/canada-on-fire/tree/moskhan" rel="noopener">github.com/rafidreaz/canada-on-fire</a> (branch <code>moskhan</code>).</li>
-        <li>Printed report: <a href="report.pdf">report.pdf</a> (8 pages, 11 of the figures here, renumbered 1–11).</li>
+        <li>Printed report: <a href="COMP6934_Group15_Project_Report.pdf">COMP6934_Group15_Project_Report.pdf</a> (8 pages, 11 figures; Figure 1 is the infographic at the top of this page).</li>
       </ul></div>
     </div>
     <div class="wide">
@@ -542,7 +549,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
 <footer class="site gutter">
   <div class="in wide">
     <span>Group 15: Md. Omar Shohid Khan, Md Rafid Reaz, Sumaiya Islam Shondhy · COMP 6934, Memorial University · Instructor: Dr. Karteek Popuri</span>
-    <span>Data: <a href="https://cwfis.cfs.nrcan.gc.ca/en/fire-history" rel="noopener">CNFDB, Natural Resources Canada</a> · <a href="https://github.com/rafidreaz/canada-on-fire/tree/moskhan" rel="noopener">Code and notebook</a> · <a href="report.pdf">Report (PDF)</a></span>
+    <span>Data: <a href="https://cwfis.cfs.nrcan.gc.ca/en/fire-history" rel="noopener">CNFDB, Natural Resources Canada</a> · <a href="https://github.com/rafidreaz/canada-on-fire/tree/moskhan" rel="noopener">Code and notebook</a> · <a href="COMP6934_Group15_Project_Report.pdf">Report (PDF)</a></span>
   </div>
 </footer>
 

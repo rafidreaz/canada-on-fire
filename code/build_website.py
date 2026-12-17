@@ -127,7 +127,8 @@ c5.update_layout(height=420, legend_title_text="", polar=dict(angularaxis=dict(d
 dump(c5, "c5_radar")
 
 # ---- c6: region x cause stacked bars ----------------------------------------
-pv = (df.pivot_table(index="province", columns="cause", values="SIZE_HA", aggfunc="sum", observed=True)
+rec80 = df[df.YEAR >= fd.FULL_REPORTING_FROM]           # same frame as the report's Fig 5 and the trend tests
+pv = (rec80.pivot_table(index="province", columns="cause", values="SIZE_HA", aggfunc="sum", observed=True)
       .reindex(columns=fd.CAUSE_ORDER).fillna(0) / 1e6)
 pv = pv[pv.sum(axis=1) > 0.001]
 pv = pv.loc[pv.sum(axis=1).sort_values().index]
@@ -138,7 +139,7 @@ c6 = px.bar(blong, y="province", x="Mha", color="cause", orientation="h",
 for tr in c6.data:
     tr.update(meta=tr.name, hovertemplate="%{y} · " + tr.name + ": %{x:.2f} Mha<extra></extra>")
 c6.update_yaxes(automargin=True)
-c6.update_layout(height=460, barmode="stack", legend_title_text="", xaxis_title="Area burned 1950–2025 (Mha)",
+c6.update_layout(height=460, barmode="stack", legend_title_text="", xaxis_title="Area burned 1980–2025 (Mha)",
                  yaxis_title="", margin=dict(l=150, r=16, t=40, b=48))
 dump(c6, "c6_bars")
 
