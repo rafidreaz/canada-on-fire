@@ -58,8 +58,7 @@ def fig1_trend(df):
                 xytext=(runner_year - 3, runner + 2.4e6), fontsize=7.2, color=st.INK, ha="right",
                 va="center", arrowprops=dict(arrowstyle="-", color=st.INK, lw=0.6, shrinkB=3))
     a1.text(fd.FULL_REPORTING_FROM + 1, rec * 0.74,
-            f"Trend {ta['years']}: not significant\n"
-            f"(Kendall τ = {ta['tau']:.2f}, {_p(ta['p'])})",
+            "No significant trend since 1980",
             fontsize=7, color=st.MUTED, va="top")
     last = roll.area_ha.dropna()
     a1.text(last.index[-1] + 1.2, last.iloc[-1], "10-year\naverage", color=st.INK,
@@ -83,8 +82,7 @@ def fig1_trend(df):
     xs = np.array([fd.FULL_REPORTING_FROM, fd.LAST_YEAR])
     a2.plot(xs, t_icpt + t_slope * xs, color=st.INK, lw=1.0, ls=(0, (4, 2)), zorder=4)
     a2.text(fd.FULL_REPORTING_FROM + 1, y.fires.max() * 1.1,
-            f"Dashed: Theil–Sen trend, {tf['slope']:.0f} fires/yr "
-            f"(95% CI {tf['lo']:.0f} to {tf['hi']:.0f}), {_p(tf['p'])}", fontsize=7, color=st.MUTED, va="top")
+            f"Dashed: trend since 1980, {abs(tf['slope']):.0f} fewer fires a year", fontsize=7, color=st.MUTED, va="top")
     a2.set_ylim(0, y.fires.max() * 1.16)
     a2.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k" if v else "0"))
     a2.set_ylabel("Fires reported")
@@ -96,7 +94,7 @@ def fig1_trend(df):
 
     fig.subplots_adjust(top=0.823, bottom=0.11, left=0.09, right=0.9)
     st.headline(fig, "Fewer fires each year, but the worst seasons are extreme: 2023 and 2025 lead the record",
-                "Canada, 1950–2025. Grey: yearly totals. Bold: trailing 10-year average (first full window 1959).",
+                "Canada, 1950–2025. Grey: each year. Bold: 10-year average.",
                 y=0.995)
     st.source_note(fig)
 
@@ -372,9 +370,9 @@ def fig5_season_lines(df):
             fontsize=7.5, color=st.INK, fontweight="semibold", linespacing=1.25)
     ax.text(7, top * 0.97, f"Summer (Jun–Aug)\n{summer_l:.0%} of lightning fires", ha="center", va="top",
             fontsize=7.5, color=st.INK, fontweight="semibold", linespacing=1.25)
-    ax.text(hp - 0.25, share.loc[hp, "Human"], f"Human, peak in May ({share.loc[hp, 'Human']:.0f}%)",
+    ax.text(hp - 0.25, share.loc[hp, "Human"], "Human",
             ha="right", va="center", fontsize=7.5, color=st.INK, fontweight="bold")
-    ax.text(lp + 0.3, share.loc[lp, "Lightning"], f"Lightning, peak in July ({share.loc[lp, 'Lightning']:.0f}%)",
+    ax.text(lp + 0.3, share.loc[lp, "Lightning"], "Lightning",
             ha="left", va="center", fontsize=7.5, color=st.INK, fontweight="bold")
     ax.set_xticks(range(1, 13), months)
     ax.set_xlim(0.6, 12.4)
@@ -387,7 +385,7 @@ def fig5_season_lines(df):
     ax.tick_params(axis="x", length=0, labelcolor=st.INK)
     fig.subplots_adjust(top=0.79, bottom=0.15, left=0.09, right=0.99)
     st.headline(fig, "Two fire seasons: people burn in spring, lightning in summer",
-                "Share of each cause's fires by month of discovery, 1950–2025 (dated records; Unknown cause omitted).",
+                "Share of each cause's fires by month, 1950–2025.",
                 y=0.995)
     st.source_note(fig)
     return fig, dict(human_peak_month=hp, lightning_peak_month=lp, human_mar_may=spring_h, lightning_jun_aug=summer_l)
@@ -416,9 +414,6 @@ def fig6_region_cause(df):
         lab = f"{tot / 1e6:.1f} Mha" if tot >= 0.1e6 else "<0.1 Mha"
         t = ax.text(tot + 0.35e6, i, lab, va="center", fontsize=7.5, color=st.INK,
                     fontweight="semibold")
-        if tot > 1e6:
-            ax.annotate(f"  {lshare:.0%} lightning", xycoords=t, xy=(1, 0.5), va="center",
-                        fontsize=6.8, color=st.MUTED)
     ax.set_xlim(0, total.max() * 1.18)
     ax.set_yticks(range(len(pv)), [names.get(n, n) for n in pv.index])
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(st.mha))
@@ -437,9 +432,8 @@ def fig6_region_cause(df):
     fig.subplots_adjust(top=0.805, bottom=0.168, left=0.235, right=0.98)
     big = total[total > 10e6].index
     lshare = pv.loc[big, "Lightning"] / total[big]
-    st.headline(fig, "Lightning burns most of the land in every major fire region; the Maritimes barely burn",
-                f"Total area burned {fd.FULL_REPORTING_FROM}–{fd.LAST_YEAR} by the province or territory where "
-                "the fire burned, and by cause. Ranked; bars start at zero.", y=0.995)
+    st.headline(fig, "Lightning burns most of the land wherever much burns",
+                f"Area burned {fd.FULL_REPORTING_FROM}–{fd.LAST_YEAR}, by cause.", y=0.995)
     st.source_note(fig, st.SOURCE + ". PEI reports only from 2018.")
     nt = pv.loc["NW Territories"]
     facts = dict(top=total.idxmax(), top_mha=total.max() / 1e6,
@@ -507,17 +501,11 @@ def fig7_size_histogram(df):
             fontsize=8, fontweight="bold", va="top")
     a2.text(big / 1.25, a2.get_ylim()[0] * 0.85, f"…but {share_a:.1%} of\nthe area burned",
             color=st.INK, fontsize=8, fontweight="bold", va="bottom", ha="right")
-    a1.text(1.4, a1.get_ylim()[1] * 0.6,
-            f"{under1:.0%} of fires are recorded\nunder 1 ha",
-            color="#4A4A4A", fontsize=7.5, va="top")
-    a1.text(0.13, a1.get_ylim()[1] * 0.98, "Spike: small fires are\noften logged as 0.1 ha",
-            color=st.MUTED, fontsize=6.6, va="top", style="italic")
-    a2.text(0.012, a2.get_ylim()[0] * 0.45, f"The largest 1% of fires\nburned {top1:.0%} of the area;\njust {n_half:,} fires burned half",
+    a2.text(0.012, a2.get_ylim()[0] * 0.45, f"Just {n_half:,} fires\nburned half",
             color=st.INK, fontsize=7.5, va="center", ha="left", fontweight="semibold")
     fig.subplots_adjust(top=0.828, bottom=0.162, left=0.1, right=0.99)
     st.headline(fig, f"A few huge fires do almost all the burning",
-                f"Fires with a recorded size, 1950–2025 (n = {len(sized):,}): share of fires (top) and "
-                "share of area burned (bottom) in each size band.", y=0.995)
+                "Share of fires (top) and of area burned (bottom), by fire size, 1950–2025.", y=0.995)
     st.source_note(fig)
     facts = dict(share_fires_ge200=share_n, share_area_ge200=share_a, top1pct_area=top1,
                  median_ha=sized.median(), share_under_1ha=under1, n_sized=len(sized),
@@ -561,10 +549,8 @@ def fig8_boxen_decade(df):
     rho = {c: stats.spearmanr(ym.index, ym[c]) for c in ("Lightning", "Human")}
     no23 = ym.drop(2023)
     rho_l_no23 = stats.spearmanr(no23.index, no23["Lightning"])[0]
-    ax.text(0.995, 0.97, f"Yearly median vs year, 1980–2025 (Spearman):\n"
-            f"lightning ρ = {rho['Lightning'][0]:.2f}, {_p(rho['Lightning'][1])} "
-            f"({rho_l_no23:.2f} without 2023)\n"
-            f"human ρ = {rho['Human'][0]:.2f}, {_p(rho['Human'][1])}",
+    ax.text(0.995, 0.97, f"Trend since 1980: lightning ρ = {rho['Lightning'][0]:.2f}, "
+            f"human ρ = {rho['Human'][0]:.2f}",
             transform=ax.transAxes, ha="right", va="top", fontsize=6.8, color=st.INK,
             bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=st.GRID, lw=0.6))
     ax.yaxis.grid(True)
@@ -574,12 +560,11 @@ def fig8_boxen_decade(df):
     ax.text(0.025, 1.035, "Lightning", transform=ax.transAxes, fontsize=8, va="bottom")
     ax.text(0.14, 1.03, "■", transform=ax.transAxes, color=st.HUMAN, fontsize=10, va="bottom")
     ax.text(0.165, 1.035, "Human", transform=ax.transAxes, fontsize=8, va="bottom")
-    ax.text(0.26, 1.035, "Widest box = middle 50% of fires; each narrower box adds the next tail.",
+    ax.text(0.26, 1.035, "Widest box: middle 50% of fires.",
             transform=ax.transAxes, fontsize=7, color=st.MUTED, va="bottom")
     fig.subplots_adjust(top=0.8, bottom=0.13, left=0.1, right=0.99)
     st.headline(fig, "Since 1980 the typical escaped lightning fire has grown; human fires have not",
-                "Size of fires that grew past 1 ha, by decade and cause (boxen plot). "
-                "Labels: median size (ha).",
+                "Fires over 1 ha, by decade and cause. Labels: median size (ha).",
                 y=0.995)
     st.source_note(fig)
     n = d.groupby(["dec", "cause"], observed=True).size().unstack()
@@ -740,7 +725,7 @@ def fig11_burn_rate_map(df):
     ramp[0] = "#F7D9C4"                                    # lowest class: tinted, never the plain land colour
     cmap, norm = ListedColormap(ramp), BoundaryNorm(bins, len(bins) - 1)
 
-    fig, ax = plt.subplots(figsize=(4.7, 2.75))            # printed size: shares a page with Fig 9
+    fig, ax = plt.subplots(figsize=(4.7, 2.35))            # printed size: shares a page with Fig 9
     prov.plot(ax=ax, column="rate", cmap=cmap, norm=norm, edgecolor="white", linewidth=0.7)
     ax.set_axis_off(); ax.set_aspect("equal")
     x0, y0, x1, y1 = prov.total_bounds
@@ -763,20 +748,18 @@ def fig11_burn_rate_map(df):
         dx, dy = nudge.get(code_, (0, 0))
         ax.text(pt.x + dx, pt.y + dy, lab, ha="center", va="center", fontsize=6.8, linespacing=1.1,
                 color="white" if r.rate >= 400 else st.INK, fontweight="bold")
-    cax = fig.add_axes([0.03, 0.122, 0.46, 0.032])
+    cax = fig.add_axes([0.03, 0.143, 0.46, 0.037])
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
     cb.set_ticks(bins, labels=[f"{b:,}" for b in bins])
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=0, labelsize=6.8, pad=2)
-    cb.ax.set_title("Hectares burned per 1,000 km² of land per year", fontsize=7, color=st.MUTED,
+    cb.ax.set_title("ha per 1,000 km² a year", fontsize=7, color=st.MUTED,
                     loc="left", pad=3)
     top = prov.rate.sort_values(ascending=False)
-    fig.subplots_adjust(top=0.793, bottom=0.086, left=0.0, right=1.0)
+    fig.subplots_adjust(top=0.758, bottom=0.10, left=0.0, right=1.0)
     st.headline(fig, "Per unit of land, Saskatchewan burns hardest",
-                f"Yearly area burned per 1,000 km² of land, {fd.FULL_REPORTING_FROM}–{fd.LAST_YEAR}; "
-                "the NWT, first in total area, is fourth.", y=0.995)
-    st.source_note(fig, "Source: CNFDB point data, NRCan; land area: Natural Earth provinces\n"
-                   "(includes tundra and farmland with little fuel). Class breaks chosen by hand.")
+                f"Yearly area burned per 1,000 km² of land, {fd.FULL_REPORTING_FROM}–{fd.LAST_YEAR}.", y=0.995)
+    st.source_note(fig, "Source: CNFDB point data, NRCan; land area: Natural Earth.")
     facts = dict(rate=top.round(0).to_dict())
     return fig, facts
 
@@ -801,7 +784,7 @@ def fig10_ignition_maps(df):
     lat = df.groupby("cause", observed=True).LATITUDE.median()
     fig.subplots_adjust(top=0.8, bottom=0.04, left=0.0, right=1.0, wspace=0.02)
     st.headline(fig, "Lightning strikes the remote north; people start fires where they live",
-                "Every fire start, 1950–2025, by cause. The southern Prairies, mostly farmland, report few fires.", y=0.995)
+                "Every fire start, 1950–2025.", y=0.995)
     st.source_note(fig, "Source: CNFDB point data, NRCan; provinces: Natural Earth.")
     facts = dict(median_lat=lat.round(2).to_dict())
     return fig, facts
@@ -955,7 +938,7 @@ def fig15_decade_small_multiples(df):
     no23 = s20.SIZE_HA.sum() / s20.YEAR.nunique() / 1e6
     decades = [1970, 1980, 1990, 2000, 2010, 2020]
     span = {1970: "1972–79", 2020: "2020–24"}
-    fig, axes = plt.subplots(2, 3, figsize=(st.TEXT_WIDTH, 3.0))
+    fig, axes = plt.subplots(2, 3, figsize=(st.TEXT_WIDTH, 2.85))
     for k, (ax, dec) in enumerate(zip(axes.flat, decades)):
         _base_map(ax, prov, top=0.64)
         x0, y0, x1, y1 = prov.total_bounds                       # also trim the fire-free far south and east
@@ -975,10 +958,9 @@ def fig15_decade_small_multiples(df):
             ax.text(0.99, 0.02, f"without 2023:\n{no23:.1f} Mha/yr", transform=ax.transAxes, ha="right",
                     va="bottom", fontsize=7, color=st.INK, fontweight="semibold", linespacing=1.1,
                     bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5))
-    fig.subplots_adjust(top=0.75, bottom=0.075, left=0.0, right=1.0, wspace=0.03, hspace=0.24)
+    fig.subplots_adjust(top=0.737, bottom=0.079, left=0.0, right=1.0, wspace=0.03, hspace=0.25)
     st.headline(fig, "Decade by decade, the fire belt holds its latitude but spreads west into BC",
-                "Mapped burn perimeters (dark), one map per decade, BC shaded. Red dot: centre of burning; "
-                "grey trail: earlier decades.", y=0.995)
+                "Burn scars per decade, BC shaded. Red dot: centre of burning.", y=0.995)
     st.source_note(fig, "Source: CNFDB burned-area polygons, NRCan; provinces: Natural Earth. Lambert conformal "
                    "conic projection. 1970s polygons are the least complete.")
     return fig, dict(mha_per_year=cen.mha_per_year.round(2).to_dict(), bc_share=bc_share.round(3).to_dict(),
@@ -1187,18 +1169,17 @@ def fig20_infographic(df):
 
     # 1 - entry point: the record number over every year's bar
     fig.text(0.0, 0.73, f"{rec.max() / 1e6:.1f} Mha", va="top", fontsize=24, fontweight="bold", color=st.INK)
-    fig.text(0.0, 0.56, f"burned in {int(rec.idxmax())}, {rec.max() / rec.drop(rec.idxmax()).max():.1f}× any other year",
+    fig.text(0.0, 0.56, f"burned in {int(rec.idxmax())}, {rec.max() / rec.drop(rec.idxmax()).max():.0f}× any other year",
              va="top", fontsize=7.5, color=st.INK)
     a = fig.add_axes([0.0, 0.14, 0.31, 0.32])
     a.bar(rec.index, rec.values, width=0.75, color=np.where(rec.index == rec.idxmax(), st.EMBER, st.CONTEXT))
     a.set_xlim(fd.FULL_REPORTING_FROM - 1, fd.LAST_YEAR + 1)
     a.set_yticks([]); a.spines["left"].set_visible(False)
     a.set_xticks([1980, 2000, 2025]); a.tick_params(axis="x", labelsize=6.8, length=2)
-    a.text(1981, rec.max() * 0.8, "every year, 1980–2025", fontsize=6.8, color=st.MUTED)
 
     # 2 - cause: share of fires vs share of area, two short 100% bars
     fig.text(0.37, 0.73, f"{sh_a['Lightning']:.0%}", va="top", fontsize=20, fontweight="bold", color=st.INK)
-    fig.text(0.37, 0.555, "of the land is burned by lightning,\nthough people start most fires",
+    fig.text(0.37, 0.555, "of the land burned by lightning,\nthough people start most fires",
              va="top", fontsize=6.8, color=st.INK, linespacing=1.25)
     a = fig.add_axes([0.405, 0.14, 0.165, 0.24])
     for row, (lab, sh) in enumerate((("Area", sh_a), ("Fires", sh_f))):
@@ -1212,11 +1193,11 @@ def fig20_infographic(df):
             left += v
         a.text(-2, row, lab, ha="right", va="center", fontsize=6.8, color=st.INK)
     a.set_xlim(0, 100); a.set_axis_off()
-    a.text(0, -0.78, "amber: lightning · blue: human", fontsize=6.5, color=st.MUTED, va="center")
+    a.text(0, -0.78, "amber lightning · blue human", fontsize=6.5, color=st.MUTED, va="center")
 
     # 3 - concentration: a sliver of the fires, half of the land
     fig.text(0.61, 0.73, f"{n_half:,}", va="top", fontsize=20, fontweight="bold", color=st.INK)
-    fig.text(0.61, 0.555, f"fires ({n_half / len(sized):.2%}) burned\nhalf of all land since 1950",
+    fig.text(0.61, 0.555, "fires burned half\nof all land since 1950",
              va="top", fontsize=6.8, color=st.INK, linespacing=1.25)
     a = fig.add_axes([0.64, 0.14, 0.145, 0.24])
     for row, (lab, v) in enumerate((("Land", 0.5), ("Fires", n_half / len(sized)))):
@@ -1224,7 +1205,7 @@ def fig20_infographic(df):
         a.barh(row, max(v, 0.012), color=st.EMBER, height=0.62)
         a.text(-0.02, row, lab, ha="right", va="center", fontsize=6.8, color=st.INK)
     a.set_xlim(0, 1); a.set_axis_off()
-    a.text(0, -0.78, f"red: the {n_half:,} largest fires", fontsize=6.5, color=st.MUTED, va="center")
+    a.text(0, -0.78, f"red: those {n_half:,} fires", fontsize=6.5, color=st.MUTED, va="center")
 
     # 4 - geography: centre of burning moves west
     a = fig.add_axes([0.815, 0.06, 0.185, 0.46])
@@ -1242,12 +1223,10 @@ def fig20_infographic(df):
     a.text(p80.x, p80.y - 1.2e5, "1980s", ha="center", va="top", fontsize=6.5, color=st.MUTED)
     a.text(p20.x, p20.y + 1.2e5, "2020s", ha="center", va="bottom", fontsize=6.5, color=st.INK, fontweight="bold")
     fig.text(0.815, 0.73, f"{round(shift_km, -1):.0f} km", va="top", fontsize=20, fontweight="bold", color=st.INK)
-    fig.text(0.815, 0.555, "westward shift of the centre\nof burning since the 1980s",
+    fig.text(0.815, 0.555, "shift west of the centre\nof burning since the 1980s",
              va="top", fontsize=6.8, color=st.INK, linespacing=1.25)
 
-    st.headline(fig, "Canada's wildfires in one picture: rare, huge, lightning-driven, moving west",
-                "Read left to right. Each panel is one finding of this report, drawn from the same CNFDB records.",
-                y=0.995)
+    st.headline(fig, "Canada's wildfires in one picture: rare, huge, lightning-driven, moving west", y=0.92)
     st.source_note(fig, "Source: CNFDB points and burned-area polygons, NRCan; provinces: Natural Earth. "
                    "Canada on Fire, COMP 6934 Group 15.")
     return fig, dict(record_mha=rec.max() / 1e6, lightning_area=sh_a["Lightning"], n_half=n_half,
