@@ -406,7 +406,6 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
           <details class="why"><summary>Why this chart</summary><div><p>A histogram shows the shape of a distribution, and fire size spans eight orders of magnitude, so the axis is logarithmic. Both panels are percentages, so mirroring them is not a dual axis. Bins are aligned so that 200 ha, the CNFDB large-fire threshold, is an edge.</p></div></details>
         </footer>
       </figure>
-      <details class="more"><summary>More detail: how concentrated is the burning?</summary>
       <figure class="plate" style="margin-inline:0">
         <header><p class="eyebrow">Concentration curve</p><h3>Just 766 fires burned half of all the land burned since 1950</h3><p class="sub">Fires with a recorded size (408,419), ranked largest first, against the cumulative share of all hectares they burned. Log scale on the horizontal axis.</p></header>
         <div class="chart" id="c14_concentration" role="img" aria-label="Concentration curve: the largest 766 fires, 0.19 percent, burned half the area; the largest 1 percent burned 83 percent; fires of 200 hectares or more, 5.3 percent, burned 98.9 percent"></div>
@@ -415,7 +414,6 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
           <details class="why"><summary>Why this chart</summary><div><p>The histogram shows the shape; a cumulative curve (a Lorenz curve) reads concentration directly as 'the top x% burned y%'. The horizontal axis is logarithmic, otherwise the whole story would sit in the first pixel. Three marked points carry the numbers so no one has to read them off the curve.</p></div></details>
         </footer>
       </figure>
-      </details>
       <figure class="plate" style="margin-inline:0">
         <header><p class="eyebrow">Line chart of yearly medians · see Report Fig. 9</p><h3>Since 1980 the typical escaped lightning fire has grown; human fires have not</h3><p class="sub">Median size of fires that grew past 1 ha, each year 1980–2025. Log scale.</p></header>
         <div class="chart" id="c8_medians" role="img" aria-label="Yearly median size of escaped fires, 1980 to 2025: lightning medians rise from under 10 hectares to about 50; human medians stay near 3 to 4 hectares"></div>
@@ -863,7 +861,7 @@ footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-cont
   function renderAll() { ids.filter(id => drawn.has(id)).forEach(render); drawRamp(); drawStripes(); }
 
   // one retry per file, so a dropped connection does not leave an empty chart
-  const V = "v2.6";                                   // bump on every deploy: cached data never mixes with new code
+  const V = "v2.7";                                   // bump on every deploy: cached data never mixes with new code
   const getJSON = u => { const url = u + "?" + V; return fetch(url).catch(() => fetch(url)).then(r => r.json()); };
   Promise.all([
     getJSON("data/summary.json").then(s => { drawWaffles(s); drawTopYears(s); drawStripes(s); }),
