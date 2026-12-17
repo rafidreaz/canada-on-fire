@@ -43,7 +43,7 @@ def apply():
         font_manager.fontManager.addfont(str(ttf))
     mpl.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Inter", "DejaVu Sans"],
+        "font.sans-serif": ["DejaVu Sans"],              # same as the team's other report (matplotlib default)
         "font.size": 8.5,
         "axes.titlesize": 10.5,
         "axes.titleweight": "bold",

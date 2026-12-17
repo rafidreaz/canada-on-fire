@@ -428,7 +428,7 @@ def fig6_region_cause(df):
         ax.text(x0, 1.015, "■ ", transform=ax.transAxes, color=st.CAUSE_COLORS[cause], fontsize=10,
                 va="bottom")
         ax.text(x0 + 0.03, 1.02, cause, transform=ax.transAxes, color=st.INK, fontsize=8, va="bottom")
-        x0 += 0.13
+        x0 += 0.16
     fig.subplots_adjust(top=0.805, bottom=0.168, left=0.235, right=0.98)
     big = total[total > 10e6].index
     lshare = pv.loc[big, "Lightning"] / total[big]
@@ -929,8 +929,10 @@ def fig15_decade_small_multiples(df):
     burning (grey trail = earlier decades) and, for the 2020s, the rate without 2023.
     """
     prov, scars = _load_geo()
+    scars = scars[scars.SIZE_HA >= 200].copy()                 # large fires only, as in the subtitle
     scars["dec"] = (scars.YEAR // 10) * 10
     cen = scar_centres(scars)
+    tot = scars.groupby("dec").SIZE_HA.sum() / 1e6
     bc_poly = prov.loc[prov.postal == "BC"].union_all()
     in_bc = scars.geometry.representative_point().within(bc_poly)
     bc_share = scars.SIZE_HA.where(in_bc, 0).groupby(scars.dec).sum() / scars.SIZE_HA.groupby(scars.dec).sum()
@@ -952,7 +954,7 @@ def fig15_decade_small_multiples(df):
         r = cen.loc[dec]
         ax.scatter([r.x], [r.y], s=34, color=st.EMBER, edgecolor="white", lw=0.9, zorder=4)
         ax.set_title(span.get(dec, f"{dec}s"), fontsize=8, fontweight="bold", loc="left", pad=1)
-        ax.text(0.99, 1.02, f"{r.mha_per_year:.1f} Mha/yr · BC {bc_share[dec]:.0%}",
+        ax.text(0.99, 1.02, f"{r.mha_per_year:.1f} Mha/yr ({tot[dec]:.1f} Mha) · BC {bc_share[dec]:.0%}",
                 transform=ax.transAxes, ha="right", va="bottom", fontsize=7, color=st.MUTED)
         if dec == 2020:
             ax.text(0.99, 0.02, f"without 2023:\n{no23:.1f} Mha/yr", transform=ax.transAxes, ha="right",
@@ -960,11 +962,13 @@ def fig15_decade_small_multiples(df):
                     bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5))
     fig.subplots_adjust(top=0.737, bottom=0.079, left=0.0, right=1.0, wspace=0.03, hspace=0.25)
     st.headline(fig, "Decade by decade, the fire belt holds its latitude but spreads west into BC",
-                "Burn scars per decade, BC shaded. Red dot: centre of burning.", y=0.995)
+                "Burn scars of fires ≥ 200 ha, one map per decade, BC shaded. Red dot: centre of burning.", y=0.995)
     st.source_note(fig, "Source: CNFDB burned-area polygons, NRCan; provinces: Natural Earth. Lambert conformal "
                    "conic projection. 1970s polygons are the least complete.")
-    return fig, dict(mha_per_year=cen.mha_per_year.round(2).to_dict(), bc_share=bc_share.round(3).to_dict(),
-                     no2023=round(no23, 2))
+    shift_km = abs(cen.loc[2020, "x"] - cen.loc[1980, "x"]) / 1000
+    return fig, dict(mha_per_year=cen.mha_per_year.round(2).to_dict(), total_mha=tot.round(1).to_dict(),
+                     bc_share=bc_share.round(3).to_dict(), no2023=round(no23, 2), n_scars=len(scars),
+                     shift_km=round(shift_km))
 
 
 def fig16_coverage(df):
@@ -1179,7 +1183,7 @@ def fig20_infographic(df):
 
     # 2 - cause: share of fires vs share of area, two short 100% bars
     fig.text(0.37, 0.73, f"{sh_a['Lightning']:.0%}", va="top", fontsize=20, fontweight="bold", color=st.INK)
-    fig.text(0.37, 0.555, "of the land burned by lightning,\nthough people start most fires",
+    fig.text(0.37, 0.555, "of land burned by lightning,\nthough people start\nmost fires",
              va="top", fontsize=6.8, color=st.INK, linespacing=1.25)
     a = fig.add_axes([0.405, 0.14, 0.165, 0.24])
     for row, (lab, sh) in enumerate((("Area", sh_a), ("Fires", sh_f))):
@@ -1223,7 +1227,7 @@ def fig20_infographic(df):
     a.text(p80.x, p80.y - 1.2e5, "1980s", ha="center", va="top", fontsize=6.5, color=st.MUTED)
     a.text(p20.x, p20.y + 1.2e5, "2020s", ha="center", va="bottom", fontsize=6.5, color=st.INK, fontweight="bold")
     fig.text(0.815, 0.73, f"{round(shift_km, -1):.0f} km", va="top", fontsize=20, fontweight="bold", color=st.INK)
-    fig.text(0.815, 0.555, "shift west of the centre\nof burning since the 1980s",
+    fig.text(0.815, 0.555, "shift west of the fire\ncentre since the 1980s",
              va="top", fontsize=6.8, color=st.INK, linespacing=1.25)
 
     st.headline(fig, "Canada's wildfires in one picture: rare, huge, lightning-driven, moving west", y=0.92)
