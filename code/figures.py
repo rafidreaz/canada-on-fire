@@ -549,8 +549,8 @@ def fig8_boxen_decade(df):
     rho = {c: stats.spearmanr(ym.index, ym[c]) for c in ("Lightning", "Human")}
     no23 = ym.drop(2023)
     rho_l_no23 = stats.spearmanr(no23.index, no23["Lightning"])[0]
-    ax.text(0.995, 0.97, f"Trend since 1980: lightning ρ = {rho['Lightning'][0]:.2f}, "
-            f"human ρ = {rho['Human'][0]:.2f}",
+    ax.text(0.995, 0.97, f"Yearly median vs year since 1980 (Spearman ρ): "
+            f"lightning {rho['Lightning'][0]:.2f}, human {rho['Human'][0]:.2f}",
             transform=ax.transAxes, ha="right", va="top", fontsize=6.8, color=st.INK,
             bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=st.GRID, lw=0.6))
     ax.yaxis.grid(True)
