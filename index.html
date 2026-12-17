@@ -1,864 +1,1120 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada on Fire</title>
-<meta name="description" content="Seven decades of Canadian wildfire patterns, causes and extremes: an interactive companion to the COMP 6934 Group 15 report.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Seven decades of Canadian wildfire patterns, causes and extremes: COMP 6934 Group 15 project.">
 <script>try { const s = localStorage.getItem("cof-theme"); if (s === "light" || s === "dark") document.documentElement.setAttribute("data-theme", s); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
-/* Canada on Fire: colours follow the report's figure style (notebooks/style.py), which is the dataviz reference
-   palette: Lightning orange, Human blue, Unknown grey, one orange ramp for amounts. Every categorical pair and
-   ordinal ramp below was run through the palette validator against these exact surfaces, in both themes. */
+/* Layout: a field report read along one burn line. Narrow text column (~66ch),
+   chart "plates" break out wider; sections follow the report's numbered questions. */
 :root {
-  color-scheme: light;
-  --page: #F6F4EF; --surface: #FDFCFA; --sunk: #EFECE6;
-  --ink: #141414; --ink-2: #4C4A46; --muted: #85827B;
-  --line: #E4E1DA; --line-strong: #CFCBC2;
-  --accent: #B83A12; --accent-soft: rgba(184, 58, 18, 0.10);
-  --lightning: #eb6834; --human: #2a78d6; --unknown: #94928b;
-  --context: #C9C6BF; --neutral: #8B8880;
-  --heat-0: #FBF1E8; --heat-1: #F6B48C; --heat-2: #E4703F; --heat-3: #A83A14; --heat-4: #4A1505;
-  --rate-0: #F3EDE6; --rate-1: #F8C9A6; --rate-2: #F0956A; --rate-3: #D75A27; --rate-4: #A83A14; --rate-5: #561A06;
-  --shadow: 0 1px 2px rgba(20, 20, 20, 0.04), 0 8px 24px -12px rgba(20, 20, 20, 0.10);
-  --f-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --f-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --text: 40rem; --wide: 68rem; --rail: 13rem;
+  --bg: #F5F4F1;        /* ash paper */
+  --surface: #FFFFFF;
+  --ink: #1F1B17;
+  --muted: #675F57;
+  --line: #DED8D0;
+  --ember: #B3261E;     /* record / focus accent */
+  --ember-fill: #B3261E; /* large focus areas */
+  --lightning: #C77700;
+  --human: #1F5A99;
+  --unknown: #2E9E6E;   /* third categorical slot, validated all-pairs */
+  --context: #C9C3BB;   /* de-emphasised marks */
+  --neutral: #5E5852;
+  --muted-fill: #D7D0C6;
+  --heat-0: #FFF3E0; --heat-1: #F9B26B; --heat-2: #E4522E; --heat-3: #A3123A; --heat-4: #3A0A2A;
+  --shade: rgba(120, 108, 96, 0.10);
+  --f-display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-data: "Inter", system-ui, sans-serif;
+  --col: 41rem;
+  --wide: 70rem;
 }
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
+  :root:not([data-theme="light"]) {
+    --bg: #13110F; --surface: #1C1916; --ink: #EEE8E1; --muted: #A69D93; --line: #2F2A25;
+    --ember: #FF6A3D; --ember-fill: #A8321F; --lightning: #C98226; --human: #4F8FD4; --unknown: #26A878;
+    --context: #4A443E; --neutral: #9A928A; --muted-fill: #3A342E;
+    --heat-0: #1F1A17; --heat-1: #5C1F4A; --heat-2: #B5363E; --heat-3: #F08A24; --heat-4: #FBEA8A;
+    --shade: rgba(255, 240, 220, 0.05);
     color-scheme: dark;
-    --page: #0F1113; --surface: #171A1D; --sunk: #121417;
-    --ink: #EEECE8; --ink-2: #B9B6AF; --muted: #8A8780;
-    --line: #2A2E33; --line-strong: #3A3F45;
-    --accent: #FF7A45; --accent-soft: rgba(255, 122, 69, 0.12);
-    --lightning: #d95926; --human: #3987e5; --unknown: #75736d;
-    --context: #4A4F55; --neutral: #9A978F;
-    --heat-0: #1F2226; --heat-1: #5A2410; --heat-2: #B2461C; --heat-3: #F08A52; --heat-4: #FDE3CC;
-    --rate-0: #25282C; --rate-1: #5A2410; --rate-2: #8A3517; --rate-3: #D75A27; --rate-4: #F6A274; --rate-5: #FDE3CC;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -14px rgba(0, 0, 0, 0.6);
   }
 }
 :root[data-theme="dark"] {
+  --bg: #13110F; --surface: #1C1916; --ink: #EEE8E1; --muted: #A69D93; --line: #2F2A25;
+  --ember: #FF6A3D; --ember-fill: #A8321F; --lightning: #C98226; --human: #4F8FD4; --unknown: #26A878;
+  --context: #4A443E; --neutral: #9A928A; --muted-fill: #3A342E;
+  --heat-0: #1F1A17; --heat-1: #5C1F4A; --heat-2: #B5363E; --heat-3: #F08A24; --heat-4: #FBEA8A;
+  --shade: rgba(255, 240, 220, 0.05);
   color-scheme: dark;
-  --page: #0F1113; --surface: #171A1D; --sunk: #121417;
-  --ink: #EEECE8; --ink-2: #B9B6AF; --muted: #8A8780;
-  --line: #2A2E33; --line-strong: #3A3F45;
-  --accent: #FF7A45; --accent-soft: rgba(255, 122, 69, 0.12);
-  --lightning: #d95926; --human: #3987e5; --unknown: #75736d;
-  --context: #4A4F55; --neutral: #9A978F;
-  --heat-0: #1F2226; --heat-1: #5A2410; --heat-2: #B2461C; --heat-3: #F08A52; --heat-4: #FDE3CC;
-  --rate-0: #25282C; --rate-1: #5A2410; --rate-2: #8A3517; --rate-3: #D75A27; --rate-4: #F6A274; --rate-5: #FDE3CC;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -14px rgba(0, 0, 0, 0.6);
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.65 var(--f-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { text-decoration-color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3, h4, p { margin: 0; }
-h1, h2 { font-family: var(--f-serif); font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
-h3 { font: 600 1.25rem/1.3 var(--f-sans); letter-spacing: -0.01em; text-wrap: balance; }
-em { font-style: italic; }
-.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.kicker { font: 500 0.75rem/1.2 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.gutter { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
-.text { max-width: var(--text); margin-inline: auto; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: inherit; text-decoration-color: var(--ember); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 3px; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: var(--col); margin-inline: auto; }
 .wide { max-width: var(--wide); margin-inline: auto; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; line-height: 0.98; letter-spacing: 0.005em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.num { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 600 0.72rem/1.2 var(--f-data); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
-/* ---------- top bar ---------- */
-.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--page) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
-.top-in { display: flex; align-items: center; gap: 1rem; height: 3.5rem; }
-.brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; font: 600 1rem/1 var(--f-sans); letter-spacing: -0.01em; white-space: nowrap; }
-.brand svg { width: 1.1rem; height: 1.1rem; color: var(--accent); }
-.top nav { margin-left: auto; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none; }
-.top nav::-webkit-scrollbar { display: none; }
-.top nav a { font: 500 0.85rem/1 var(--f-sans); text-decoration: none; color: var(--ink-2); padding: 0.5rem 0.65rem; border-radius: 999px; white-space: nowrap; }
-.top nav a:hover { background: var(--sunk); color: var(--ink); }
-.top nav a.on { color: var(--ink); background: var(--sunk); }
-.icon-btn { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
-.icon-btn:hover { border-color: var(--line-strong); }
-.icon-btn svg { width: 1rem; height: 1rem; }
-.progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent); }
+/* ---- top bar ---- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar-in { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.6rem; }
+.mark { font: 800 1.15rem/1 var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; display: flex; gap: 0.45rem; align-items: center; }
+.mark i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ember) 25%, transparent); }
+.bar nav { display: flex; gap: 0.25rem; margin-left: auto; flex-wrap: wrap; }
+.bar nav a { font: 600 0.75rem/1 var(--f-data); letter-spacing: 0.08em; text-decoration: none; padding: 0.45rem 0.6rem; border-radius: 999px; color: var(--muted); }
+.bar nav a:hover { color: var(--ink); background: var(--shade); }
+.theme { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.theme:hover { background: var(--shade); }
+.theme svg { width: 1.05rem; height: 1.05rem; }
+.theme svg.t-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .theme svg.t-light { display: none; } :root:not([data-theme="light"]) .theme svg.t-dark { display: block; } }
+:root[data-theme="dark"] .theme svg.t-light { display: none; }
+:root[data-theme="dark"] .theme svg.t-dark { display: block; }
+.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.overlay text { font: 700 1.9px var(--f-body); paint-order: stroke; stroke: var(--surface); stroke-width: 0.5px; fill: var(--ink); }
+table.data { border-collapse: collapse; font-size: 0.85rem; min-width: 22rem; width: 100%; }
+details.why div.tablewrap { max-width: none; display: block; }
+table.data th, table.data td { padding: 0.3rem 0.8rem 0.3rem 0; text-align: right; border-bottom: 1px solid var(--line); }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data.course td:nth-child(2) { text-align: left; } table.data.course td:last-child, table.data.course th:last-child { white-space: nowrap; }
+table.data th { font: 600 0.72rem/1.2 var(--f-data); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+.plate { grid-template-columns: minmax(0, 1fr); }
+.plate > *, .plate footer > * { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .stack img { transition: none; } }
+
+/* ---- hero ---- */
+.hero { padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.hero h1 { font-size: clamp(3.6rem, 10vw, 7.6rem); text-transform: uppercase; letter-spacing: 0.01em; }
+.hero h1 span { color: var(--ember); }
+.dek { margin-top: 1.1rem; font-size: 1.2rem; line-height: 1.5; color: var(--muted); max-width: 30rem; }
+.hero .eyebrow { margin-bottom: 1rem; }
+.hero-map { position: relative; }
+.stack { position: relative; width: 100%; aspect-ratio: 1 / 0.68; max-width: 100%; }
+.stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.45s ease; }
+.inset { position: absolute; top: 2%; right: 1.5%; width: clamp(9.5rem, 24%, 14rem); padding: 0.45rem 0.55rem 0.35rem; background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line); border-radius: 6px; font-size: 0.68rem; color: var(--ink); }
+.inset .it { margin: 0 0 0.3rem; font-weight: 600; }
+.inset .bars { display: flex; align-items: flex-end; gap: 0.3rem; height: 4.6rem; }
+.inset .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; transition: opacity 0.3s; }
+.inset .col.off { opacity: 0.22; }
+.inset .col b { font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 0.1rem; }
+.inset .bar { width: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 2px 2px 0 0; background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 4px); }
+.inset .bar span { display: block; background: var(--c); border-radius: 2px 2px 0 0; }
+.inset .col em { font-style: normal; color: var(--muted); margin-top: 0.15rem; }
+.inset .nt { margin: 0.25rem 0 0; color: var(--muted); min-height: 1em; }
+@media (max-width: 640px) { .inset { font-size: 0.6rem; width: 42%; } .inset .bars { height: 3.2rem; } }
 .t-dark { display: none; }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .t-light { display: none; } :root:where(:not([data-theme="light"])) .t-dark { display: block; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .t-light { display: none; } :root:not([data-theme="light"]) .t-dark { display: block; } }
 :root[data-theme="dark"] .t-light { display: none; }
 :root[data-theme="dark"] .t-dark { display: block; }
+.hero-map figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
 
-/* ---------- hero ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(1.5rem, 3vw, 2.5rem); }
-.hero h1 { font-size: clamp(3.4rem, 9vw, 7rem); line-height: 0.92; margin-top: 0.9rem; }
-.hero h1 em { color: var(--accent); }
-.dek { margin-top: 1.25rem; font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.5; color: var(--ink-2); max-width: 30rem; }
-.ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
-.btn { display: inline-flex; align-items: center; gap: 0.45rem; font: 600 0.9rem/1 var(--f-sans); padding: 0.75rem 1.05rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
-.btn:hover { border-color: var(--ink-2); }
-.btn.primary { background: var(--ink); color: var(--page); border-color: var(--ink); }
-.btn.primary:hover { background: color-mix(in srgb, var(--ink) 85%, var(--accent)); }
-.btn[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
-.btn.sm { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
-.hero-map { margin: 0; }
-.stack { position: relative; width: 100%; aspect-ratio: 1 / 0.6; }
-.stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.5s ease; }
-.legend-ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin-top: 0.5rem; font-size: 0.78rem; color: var(--muted); }
-.legend-ramp span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.legend-ramp i { width: 0.7rem; height: 0.7rem; border-radius: 3px; display: inline-block; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); margin-block: 1rem 0; }
+.stat { padding: 1.1rem 1rem 1.2rem 0; display: grid; gap: 0.35rem; align-content: start; }
+.stat + .stat { padding-left: 1rem; border-left: 1px solid var(--line); }
+.stat b { font: 650 clamp(2rem, 4vw, 2.8rem)/1 var(--f-body); letter-spacing: -0.02em; font-variant-numeric: proportional-nums; }
+.stat b small { font-size: 0.5em; font-weight: 600; margin-left: 0.15em; color: var(--muted); }
+.stat span { font-size: 0.88rem; line-height: 1.4; color: var(--muted); }
+.stat.hot b { color: var(--ink); }
+.stat.hot { box-shadow: inset 0 3px 0 var(--ember); }
 
-/* timeline strip */
-.timeline { margin-block: 0.5rem 0; }
-.timeline-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
-.timeline-head output { font: 500 0.85rem/1.2 var(--f-mono); color: var(--ink); }
-.stripes { display: flex; height: 3.25rem; border-radius: 6px; overflow: hidden; gap: 1px; background: var(--line); }
-.stripes button { flex: 1; border: 0; padding: 0; margin: 0; cursor: pointer; min-width: 0; position: relative; }
-.stripes button:hover, .stripes button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 1; border-radius: 0; }
-.stripes button.sel::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--ink); }
-.stripe-axis { position: relative; height: 1rem; font: 400 0.72rem/1 var(--f-mono); color: var(--muted); margin-top: 0.4rem; }
-.stripe-axis span { position: absolute; top: 0; transform: translateX(-50%); }
-.stripe-axis span:first-child { transform: none; }
+/* ---- narrative ---- */
+main section { padding-block: clamp(3rem, 7vw, 5rem) 0; }
+.qhead { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1.1rem; align-items: baseline; margin-bottom: 1.5rem; }
+.qhead .qn { font: 800 clamp(3rem, 7vw, 4.6rem)/0.8 var(--f-display); color: var(--ember); grid-row: span 2; }
+.qhead h2 { font-size: clamp(2rem, 4.6vw, 3rem); }
+.prose { display: grid; gap: 1.05rem; }
+.prose p { max-width: 66ch; }
+.prose strong { font-weight: 600; }
+.qs { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.6rem; counter-reset: q; }
+.qs li { counter-increment: q; display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); gap: 0.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.qs li::before { content: "Q" counter(q); font: 600 0.8rem/1.9 var(--f-data); color: var(--ember); }
 
-/* ---------- answers ---------- */
-.answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
-.answer { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.2rem 1.1rem; display: grid; gap: 0.55rem; align-content: start; box-shadow: var(--shadow); text-decoration: none; transition: transform 0.2s ease, border-color 0.2s ease; }
-.answer:hover { transform: translateY(-2px); border-color: var(--line-strong); }
-.answer .q { font: 500 0.75rem/1.3 var(--f-mono); color: var(--muted); }
-.answer b { font: 400 clamp(2.6rem, 4.5vw, 3.4rem)/0.95 var(--f-serif); letter-spacing: -0.02em; color: var(--ink); }
-.answer b small { font: 500 0.95rem/1 var(--f-sans); color: var(--muted); margin-left: 0.25rem; letter-spacing: 0; }
-.answer p { font-size: 0.93rem; line-height: 1.45; color: var(--ink-2); }
-.answer .go { font: 600 0.82rem/1 var(--f-sans); color: var(--accent); margin-top: 0.2rem; }
-
-/* ---------- chapters ---------- */
-main > section { padding-block: clamp(3.5rem, 8vw, 6rem) 0; }
-.chapter-head { display: grid; gap: 0.75rem; margin-bottom: 1.75rem; }
-.chapter-head h2 { font-size: clamp(2.4rem, 5.5vw, 3.75rem); line-height: 1; }
-.chapter-head .question { font-size: 1.1rem; color: var(--ink-2); }
-.short { display: flex; gap: 0.8rem; align-items: baseline; background: var(--accent-soft); border-radius: 12px; padding: 0.85rem 1rem; }
-.short .kicker { color: var(--accent); white-space: nowrap; }
-.short p { font-weight: 500; line-height: 1.45; }
-.prose { display: grid; gap: 1.1rem; }
-.prose p { color: var(--ink-2); }
-.prose strong { color: var(--ink); font-weight: 600; }
-
-/* side rail (wide screens) */
-.rail { display: none; }
-@media (min-width: 1360px) {
-  .rail { display: grid; position: fixed; left: max(1.5rem, calc((100vw - var(--wide)) / 2 - var(--rail) - 2rem)); top: 50%; transform: translateY(-50%); width: var(--rail); gap: 0.2rem; z-index: 5; opacity: 0; transition: opacity 0.3s; }
-  .rail.show { opacity: 1; }
-  .rail a { display: grid; grid-template-columns: 2.2rem 1fr; align-items: baseline; gap: 0.2rem; text-decoration: none; padding: 0.45rem 0.6rem; border-radius: 8px; color: var(--muted); font-size: 0.85rem; line-height: 1.3; }
-  .rail a span { font: 500 0.75rem/1 var(--f-mono); }
-  .rail a:hover { color: var(--ink); background: var(--sunk); }
-  .rail a.on { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
-  .rail a.on span { color: var(--accent); }
-}
-
-/* ---------- figures ---------- */
-.fig { margin: 2rem 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(1rem, 2.6vw, 1.75rem); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; min-width: 0; }
-.fig > * { min-width: 0; }
-.fig header { display: grid; gap: 0.35rem; }
-.fig h3 { font-size: clamp(1.2rem, 2.4vw, 1.5rem); }
-.fig .sub { font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+/* ---- figure plates ---- */
+.plate { margin-block: 2.2rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: clamp(1rem, 2.5vw, 1.6rem); display: grid; gap: 0.9rem; min-width: 0; }
+.plate header { display: grid; gap: 0.3rem; }
+.plate.paper { background: #FFFFFF; }
+.plate.paper .eyebrow { color: #6B655E; }
+details.more { margin-block: 2.2rem 0; border: 1px dashed var(--line); border-radius: 6px; padding: 0.8rem 1rem; }
+details.more > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+details.more[open] > summary { margin-bottom: 0.4rem; }
+.plate h3 { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+.plate .sub { font-size: 0.92rem; color: var(--muted); }
 .chart { width: 100%; min-height: 300px; min-width: 0; }
-.takeaway { color: var(--ink-2); font-size: 0.97rem; max-width: 72ch; }
-.takeaway b { color: var(--ink); font-weight: 600; }
-.tools { display: flex; flex-wrap: wrap; gap: 0.4rem; border-top: 1px solid var(--line); padding-top: 0.85rem; }
-.tool { font: 500 0.8rem/1 var(--f-sans); padding: 0.5rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; display: inline-flex; gap: 0.4rem; align-items: center; }
-.tool:hover { border-color: var(--line-strong); color: var(--ink); }
-.tool[aria-expanded="true"] { background: var(--sunk); color: var(--ink); border-color: var(--line-strong); }
-.tool svg { width: 0.85rem; height: 0.85rem; }
-.panel { background: var(--sunk); border-radius: 12px; padding: 1rem 1.1rem; color: var(--ink-2); font-size: 0.93rem; }
-.panel[hidden] { display: none; }
-.panel p + p { margin-top: 0.6rem; }
-.panel img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; }
-.panel iframe { display: block; width: 100%; height: min(640px, 78vh); border: 0; border-radius: 8px; background: #fff; }
-.tablewrap { overflow-x: auto; }
-table.data { border-collapse: collapse; font-size: 0.86rem; width: 100%; min-width: 22rem; }
-table.data th, table.data td { padding: 0.4rem 0.9rem 0.4rem 0; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-table.data th:first-child, table.data td:first-child { text-align: left; }
-table.data th { font: 500 0.72rem/1.25 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--sunk); gap: 2px; }
-.seg button { font: 600 0.8rem/1 var(--f-sans); border: 0; border-radius: 999px; padding: 0.5rem 0.85rem; background: transparent; color: var(--ink-2); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-.pair > div { min-width: 0; }
-.pair-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
-.pair-label b { color: var(--ink); font-weight: 600; }
-@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
-.key { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.85rem; color: var(--ink-2); }
+.plate footer { display: grid; gap: 0.6rem; font-size: 0.92rem; }
+.plate footer p { max-width: 75ch; }
+.src { font-size: 0.75rem; color: var(--muted); }
+details.why { border-top: 1px dashed var(--line); padding-top: 0.6rem; }
+details.why summary { cursor: pointer; font: 600 0.78rem/1.6 var(--f-data); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); list-style: none; }
+details.why summary::-webkit-details-marker { display: none; }
+details.why summary::before { content: "+ "; color: var(--ember); }
+details.why[open] summary::before { content: "– "; }
+details.why div { margin-top: 0.5rem; display: grid; gap: 0.5rem; color: var(--muted); max-width: 75ch; }
+.key { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.85rem; }
 .key span { display: inline-flex; align-items: center; gap: 0.4rem; }
-.key i { width: 0.75rem; height: 0.75rem; border-radius: 3px; display: inline-block; }
+.key i { width: 0.75rem; height: 0.75rem; border-radius: 2px; display: inline-block; }
 
-/* ---------- explorers ---------- */
-.explorer { margin: 2rem 0 0; border-radius: 16px; border: 1px solid var(--line-strong); background: linear-gradient(180deg, var(--surface), var(--sunk)); padding: clamp(1rem, 2.6vw, 1.75rem); display: grid; gap: 1.2rem; box-shadow: var(--shadow); }
-.explorer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 1.5rem; }
-.explorer-head h3 { font: 400 clamp(1.8rem, 3.5vw, 2.4rem)/1 var(--f-serif); }
-.ctrl { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.ctrl input[type="range"] { width: min(22rem, 42vw); accent-color: var(--accent); }
-.ctrl select { font: 500 0.9rem/1 var(--f-sans); padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
-.card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; }
-.big { display: grid; gap: 0.35rem; align-content: start; }
-.big .yr { font: 400 clamp(3.4rem, 7vw, 5rem)/0.9 var(--f-serif); letter-spacing: -0.02em; }
-.big .val { font: 600 1.35rem/1.2 var(--f-sans); }
-.big .val small { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
-.badge { display: inline-flex; align-items: center; gap: 0.35rem; width: fit-content; font: 500 0.78rem/1 var(--f-mono); padding: 0.4rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.2rem; margin-top: 0.6rem; }
-.fact span { display: block; font: 500 0.72rem/1.3 var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.fact b { font-weight: 600; font-size: 1rem; }
-.minis { display: grid; gap: 1rem; align-content: start; }
-.mini-title { font: 500 0.72rem/1.3 var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.45rem; }
-.bars { display: grid; gap: 0.4rem; }
-.bar-row { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) 4.2rem; gap: 0.6rem; align-items: center; font-size: 0.88rem; }
-.bar-row .track { height: 0.6rem; border-radius: 0 4px 4px 0; background: var(--line); overflow: hidden; }
-.bar-row .fill { height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
-.bar-row .v { text-align: right; font: 400 0.82rem/1 var(--f-mono); color: var(--ink-2); white-space: nowrap; }
-.split { display: grid; gap: 0.5rem; }
-.split-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.6rem; align-items: center; font-size: 0.85rem; color: var(--ink-2); }
-.split-track { display: flex; height: 0.85rem; border-radius: 4px; overflow: hidden; gap: 2px; background: var(--surface); }
-.split-track i { display: block; height: 100%; }
-svg.spark { width: 100%; height: 6.5rem; display: block; overflow: visible; }
-svg.spark text { font: 400 10px var(--f-mono); fill: var(--muted); }
+/* waffle */
+.waffles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); }
+.waffle { display: grid; grid-template-columns: minmax(0, 15rem) auto; gap: 1rem; align-items: start; }
+.waffle h4 { grid-column: 1 / -1; margin: 0; font: 600 0.95rem/1.3 var(--f-body); }
+.cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.cells i { aspect-ratio: 1; border-radius: 2px; display: block; }
+.wlab { display: grid; gap: 0.55rem; }
+.wlab div { display: grid; line-height: 1.1; }
+.wlab b { font: 650 1.7rem/1 var(--f-body); letter-spacing: -0.02em; color: var(--ink); }
+.wlab span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.wlab span i { width: 0.7rem; height: 0.7rem; border-radius: 2px; display: inline-block; }
+.wlab span { font-size: 0.8rem; color: var(--muted); }
 
-/* decade map */
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
-.controls input[type="range"] { flex: 1 1 14rem; accent-color: var(--accent); min-width: 0; }
-.readout { font: 500 0.85rem/1.4 var(--f-mono); color: var(--ink); }
-.multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem 1.25rem; }
-.mini { display: grid; gap: 0.3rem; min-width: 0; }
+/* map controls */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.controls label { font: 600 0.78rem/1 var(--f-data); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.controls input[type="range"] { flex: 1 1 14rem; accent-color: var(--ember); min-width: 0; }
+.btn { font: 600 0.8rem/1 var(--f-data); letter-spacing: 0.05em; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.readout { font: 600 0.9rem/1.3 var(--f-data); }
+.ramp { display: flex; gap: 2px; align-items: stretch; }
+.ramp span { flex: 1; font: 500 0.68rem/1 var(--f-data); text-align: center; color: var(--muted); display: grid; gap: 4px; }
+.ramp span i { height: 0.5rem; border-radius: 1px; display: block; }
+
+/* v2: stripes, small multiples, gallery */
+.stripeband { display: flex; height: 0.55rem; margin-top: 1.25rem; border-radius: 2px; overflow: hidden; }
+.stripeband i { flex: 1; }
+.stripes { display: flex; height: clamp(9rem, 22vw, 15rem); border-radius: 4px; overflow: hidden; }
+.stripes i { flex: 1; outline-offset: -2px; }
+.stripes i:hover, .stripes i:focus { outline: 2px solid var(--ink); }
+.stripe-axis { position: relative; height: 1.2rem; font: 500 0.75rem/1 var(--f-data); color: var(--muted); }
+.stripe-axis span { position: absolute; transform: translateX(-50%); }
+.stripe-axis span.hot { color: var(--ink); font-weight: 700; }
+.multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.2rem; }
+.mini { display: grid; gap: 0.25rem; min-width: 0; }
 .mini-h { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-size: 0.85rem; }
-.mini-h b { font-weight: 600; }
-.mini-h span { color: var(--muted); font-family: var(--f-mono); font-size: 0.78rem; }
-.mini.top .mini-h span { color: var(--accent); font-weight: 500; }
+.mini-h b { font: 700 0.95rem/1 var(--f-body); }
+.mini-h span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.mini.top .mini-h span { color: var(--ink); font-weight: 600; }
+.overlay circle.c { stroke: var(--surface); }
+.provhit { pointer-events: auto; }
+.provhit path { fill: transparent; stroke: transparent; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; }
+.provhit path:hover { stroke: var(--ink); }
+.provhit path.on, .provhit path:focus-visible { stroke: var(--ink); stroke-width: 3; }
+.gallery-img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.rings-wrap { max-width: 44rem; width: 100%; margin-inline: auto; position: relative; aspect-ratio: 1; }
+.rings-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night { background: #0E0B09; border-radius: 4px; overflow: hidden; }
+.qhead.art .qn { font-size: clamp(2.4rem, 6vw, 3.6rem); }
 
-/* ---------- conclusions & method ---------- */
-.verdicts { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
-.verdicts li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.verdicts .n { font: 400 2rem/1 var(--f-serif); color: var(--accent); }
-.verdicts h3 { font-size: 1.15rem; margin-bottom: 0.3rem; }
-.verdicts p { color: var(--ink-2); font-size: 0.97rem; }
-.verdicts a { font: 500 0.78rem/1 var(--f-mono); color: var(--muted); white-space: nowrap; }
-.pull { margin-top: 2.5rem; font: 400 clamp(1.6rem, 3.2vw, 2.25rem)/1.25 var(--f-serif); text-wrap: balance; }
-.pull em { color: var(--accent); }
-.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-.method > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.3rem; }
-.method h4 { font: 500 0.75rem/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem; }
-.method ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; font-size: 0.93rem; color: var(--ink-2); }
-footer.site { margin-top: 5rem; border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-size: 0.85rem; color: var(--muted); }
+/* conclusions */
+.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 1.5rem; }
+.answers article { background: var(--surface); padding: 1.3rem; display: grid; gap: 0.5rem; align-content: start; }
+.answers .qn { font: 600 0.78rem/1 var(--f-data); color: var(--ember); letter-spacing: 0.1em; }
+.answers h3 { font-size: 1.5rem; }
+.answers p { font-size: 0.95rem; color: var(--muted); }
+
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; font-size: 0.92rem; }
+.notes h4 { margin: 0 0 0.4rem; font: 600 0.78rem/1.3 var(--f-data); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.notes ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+footer.site { margin-top: 4rem; border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-size: 0.85rem; color: var(--muted); }
 footer.site .in { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
 
-@media (max-width: 960px) {
+@media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card { grid-template-columns: minmax(0, 1fr); }
-  .method { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .waffles, .answers, .notes { grid-template-columns: minmax(0, 1fr); }
   .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar nav a.opt { display: none; }
 }
-@media (max-width: 560px) {
-  .top nav a.opt { display: none; }
-  .answers { grid-template-columns: minmax(0, 1fr); }
-  .verdicts li { grid-template-columns: 2.4rem minmax(0, 1fr); }
-  .verdicts a { grid-column: 2; }
-  .short { flex-direction: column; gap: 0.35rem; }
-  .bar-row { grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr) 4.4rem; font-size: 0.82rem; }
+@media (max-width: 480px) {
+  .waffle { grid-template-columns: minmax(0, 1fr) auto; }
   .chart { min-height: 260px; }
 }
-</style>
-</head>
-<body>
 
-<header class="top gutter">
-  <div class="top-in wide">
-    <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 3.1-1.3 4.9-3 6.7C7.9 10.7 6 12.6 6 15.6A6 6 0 0 0 12 21.6a6 6 0 0 0 6-6c0-2.6-1.2-4.2-2.3-5.6-.2 1.6-.9 2.7-2 3.3.4-3.7-.1-7.3-1.1-11.1z"/></svg>Canada on Fire</a>
-    <nav aria-label="Chapters">
-      <a href="#answers" class="opt">Answers</a><a href="#q1">Trend</a><a href="#q2">Causes</a><a href="#q3">Extremes</a><a href="#q4">Places</a><a href="#method" class="opt">Method</a>
+/* ---------- adopted from the team site: mark, progress, rail, toolbars, explorers ---------- */
+.mark svg { width: 1.05rem; height: 1.05rem; color: var(--ember); flex: none; }
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--ember); z-index: 60; }
+.rail { position: fixed; left: 1rem; top: 38%; display: none; flex-direction: column; gap: 0.15rem; z-index: 40; }
+.rail a { display: flex; gap: 0.7rem; align-items: baseline; padding: 0.4rem 0.7rem; border-radius: 8px; text-decoration: none; color: var(--muted); font-size: 0.85rem; }
+.rail a span { font: 600 0.75rem/1 var(--f-data); width: 1.3rem; }
+.rail a.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.rail a.on span { color: var(--ember); }
+@media (min-width: 1440px) { .rail.show { display: flex; } }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.tool { display: inline-flex; align-items: center; gap: 0.4rem; font: 500 0.85rem/1 var(--f-body); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.8rem; cursor: pointer; }
+.tool svg { width: 0.95rem; height: 0.95rem; }
+.tool[aria-expanded="true"] { background: color-mix(in srgb, var(--ember) 10%, var(--surface)); border-color: var(--ember); }
+.tpanel { background: color-mix(in srgb, var(--ink) 5%, var(--surface)); border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 0.92rem; }
+.tpanel img { width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.pair-label { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.3rem; }
+.pair-label b { color: var(--ink); }
+.xp { margin-block: 2.2rem 0; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); padding: clamp(1rem, 2.5vw, 1.6rem); display: grid; gap: 1.1rem; }
+.xp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 1.5rem; }
+.xp-head h3 { font: 800 clamp(1.6rem, 3.2vw, 2.1rem)/1 var(--f-display); margin: 0; }
+.xp-ctrl { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.xp-ctrl input[type="range"] { width: min(20rem, 40vw); accent-color: var(--ember); }
+.xp-ctrl select { font: 500 0.9rem/1 var(--f-body); padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.xp-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; }
+.xp-big { display: grid; gap: 0.35rem; align-content: start; }
+.xp-big .yr { font: 800 clamp(3rem, 6.5vw, 4.4rem)/0.9 var(--f-display); }
+.xp-big .val { font: 600 1.25rem/1.2 var(--f-body); }
+.xp-big .val small { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+.xp-badge { width: fit-content; font: 600 0.78rem/1 var(--f-data); padding: 0.4rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--ember) 12%, var(--surface)); color: var(--ember); }
+.xp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem 1.2rem; margin-top: 0.5rem; }
+.xp-fact span { display: block; font: 600 0.7rem/1.3 var(--f-data); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.xp-fact b { font-weight: 600; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.xp-fact em { display: block; font-style: normal; font-size: 0.78rem; color: var(--muted); }
+.xp-minis { display: grid; gap: 1rem; align-content: start; }
+.xp-t { font: 600 0.7rem/1.3 var(--f-data); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 0.45rem; }
+.xp-row { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) 4.6rem; gap: 0.6rem; align-items: center; font-size: 0.88rem; margin-bottom: 0.35rem; }
+.xp-row .tr { height: 0.6rem; border-radius: 0 4px 4px 0; background: var(--line); overflow: hidden; }
+.xp-row .fl { display: block; height: 100%; background: var(--ember); }
+.xp-row .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; font-size: 0.82rem; }
+.xp-split { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); gap: 0.6rem; align-items: center; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.xp-split .st { display: flex; height: 0.8rem; border-radius: 4px; overflow: hidden; gap: 2px; }
+.xp-split .st i { display: block; height: 100%; }
+svg.xp-spark { width: 100%; height: 6.5rem; display: block; overflow: visible; }
+svg.xp-spark text { font: 500 10px var(--f-data); fill: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) { .xp-card, .pair { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<header class="bar gutter">
+  <div class="bar-in wide">
+    <a class="mark" href="#top"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 3.1-1.3 4.9-3 6.7C7.9 10.7 6 12.6 6 15.6A6 6 0 0 0 12 21.6a6 6 0 0 0 6-6c0-2.6-1.2-4.2-2.3-5.6-.2 1.6-.9 2.7-2 3.3.4-3.7-.1-7.3-1.1-11.1z"/></svg>Canada on Fire</a>
+    <nav aria-label="Sections">
+      <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a>
+      <a class="opt" href="#gallery">Gallery</a><a class="opt" href="#findings">Findings</a><a class="opt" href="#method">Method</a>
     </nav>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch colour theme" title="Light or dark theme">
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch colour theme" title="Switch light / dark theme">
       <svg class="t-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="t-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
     </button>
   </div>
-  <div class="progress" id="progress" aria-hidden="true"></div>
 </header>
 
-<nav class="rail" id="rail" aria-label="Chapter progress">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="rail" id="rail" aria-label="Chapters">
   <a href="#q1"><span>01</span>Is it increasing?</a>
   <a href="#q2"><span>02</span>Lightning vs people</a>
   <a href="#q3"><span>03</span>The few huge fires</a>
   <a href="#q4"><span>04</span>Where it burns</a>
   <a href="#findings"><span>→</span>What we conclude</a>
 </nav>
-
 <main id="top">
-  <!-- ===================== hero ===================== -->
   <div class="gutter">
     <div class="hero wide">
       <div>
-        <p class="kicker">COMP 6934 · Group 15 · Fall 2026</p>
-        <h1>Canada <em>on fire</em></h1>
-        <p class="dek">Sixty-seven fire seasons, <span class="mono">432,595</span> fires and one record that broke every scale. What the national fire database says about how much burns, what starts it, and where.</p>
-        <div class="ctas">
-          <a class="btn primary" href="#answers">The four answers</a>
-          <a class="btn" href="#season">Explore a season</a>
-        </div>
+        <p class="eyebrow">COMP 6934 · Group 15 · Fall 2026</p>
+        <h1>Canada <span>on</span> Fire</h1>
+        <p class="dek">Seven decades of wildfire patterns, causes and extremes, read from <span class="num">448,447</span> fire records in the Canadian National Fire Database.</p>
       </div>
-      <figure class="hero-map">
-        <div class="stack" id="heroStack" role="img" aria-label="Map of every mapped burn scar of 200 hectares or more in Canada from 1972 to 2024, coloured by decade: one boreal belt from Yukon to Quebec"></div>
-        <figcaption class="legend-ramp" id="heroLegend"><span>Every burn scar ≥ 200 ha, 1972–2024, by decade:</span></figcaption>
+      <figure class="hero-map" style="margin:0">
+        <div class="stack" id="heroStack" role="img" aria-label="Map of every mapped burn scar in Canada, 1972 to 2024: a continuous boreal belt from Yukon to Quebec"></div>
+        <figcaption>Every mapped burn scar, 1972–2024. Darker (light theme) or brighter (dark theme) means more recent.</figcaption>
       </figure>
-    </div>
-
-    <div class="timeline wide">
-      <div class="timeline-head">
-        <p class="kicker">Area burned each season, 1959–2025 · click a year</p>
-        <output id="stripeOut" aria-live="polite">2023 · 17.61 million ha · #1 of 67</output>
-      </div>
-      <div class="stripes" id="stripes" role="group" aria-label="One button per year, coloured by area burned; choose one to explore that season"></div>
-      <div class="stripe-axis" aria-hidden="true"><span style="left:0">1959</span><span style="left:calc((1980 - 1959 + .5) / 67 * 100%)">1980</span><span style="left:calc((2000 - 1959 + .5) / 67 * 100%)">2000</span><span style="right:0;left:auto;transform:none">2025</span></div>
     </div>
   </div>
 
-  <!-- ===================== answers ===================== -->
-  <section class="gutter" id="answers">
+  <section class="gutter" id="intro">
+    <div class="col prose">
+      <p class="eyebrow">Why this data</p>
+      <p>2023 was Canada's biggest fire season on record. To see the longer pattern, we used the <strong>Canadian National Fire Database (CNFDB)</strong> from Natural Resources Canada: every reported fire since 1950, plus burn scars since 1972.</p>
+      <p>Each chart below makes one point and answers one of four questions:</p>
+      <ol class="qs">
+        <li>Is the area burned each year increasing, and how unusual was 2023?</li>
+        <li>How do lightning- and human-caused fires differ in when, where and how big they burn?</li>
+        <li>Do a few very large fires account for most of the area, and has the typical fire grown?</li>
+        <li>Where are Canada's wildfire hotspots, and have they shifted?</li>
+      </ol>
+    </div>
     <div class="wide">
-      <p class="kicker">The short version</p>
-      <h2 style="font-size:clamp(2.2rem,5vw,3.25rem);margin-top:.5rem">Four questions, four answers</h2>
-      <div class="answers">
-        <a class="answer" href="#q1"><span class="q">Q1 · Is the area burned increasing?</span><b>2.3×<small>the old record</small></b><p>No steady climb from 1980 to 2022, then a break: 2023 burned 17.6 Mha, and 2023–25 are three of the seven largest years.</p><span class="go">See the evidence →</span></a>
-        <a class="answer" href="#q2"><span class="q">Q2 · Lightning vs people?</span><b>85<small>% of the area</small></b><p>Lightning starts 44% of fires but burns 85% of the land. People start fires in spring, near towns; lightning in midsummer, far away.</p><span class="go">See the evidence →</span></a>
-        <a class="answer" href="#q3"><span class="q">Q3 · Do a few fires dominate?</span><b>742<small>fires</small></b><p>0.2% of fires burned half of all the area since 1959. The typical large fire has roughly doubled in size.</p><span class="go">See the evidence →</span></a>
-        <a class="answer" href="#q4"><span class="q">Q4 · Where are the hotspots?</span><b>782<small>ha/1,000 km²</small></b><p>Saskatchewan burns hardest for its size. The boreal belt hasn't moved, but BC's share rose from 2% to 21%.</p><span class="go">See the evidence →</span></a>
-      </div>
-      <div class="prose text" style="margin-top:2.25rem">
-        <p>We used the <strong>Canadian National Fire Database</strong> (Canadian Forest Service, Natural Resources Canada): every reported fire with its location, date, final size and cause, plus mapped perimeters of large fires since 1972. Every chart below is interactive (hover for exact values) and carries its data table, the reason we chose it, and the version printed in our report.</p>
-        <div class="key" aria-hidden="true"><span><i style="background:var(--lightning)"></i>Lightning</span><span><i style="background:var(--human)"></i>Human</span><span><i style="background:var(--unknown)"></i>Unknown cause</span><span><i style="background:var(--accent)"></i>Record or focus</span></div>
-      </div>
+      <figure class="plate paper" style="margin-inline:0">
+        <header><p class="eyebrow">Infographic · Figure 1 of the printed report</p></header>
+        <img src="img/infographic.svg" alt="Infographic in four panels: 17.6 million hectares burned in 2023, twice any other year; lightning burns 84% of the land though people start most fires; 766 fires (0.19%) burned half of all land since 1950; the centre of burning moved about 370 km west since the 1980s." style="width:100%;height:auto;border-radius:4px;background:#fff">
+      </figure>
     </div>
   </section>
 
   <!-- ===================== Q1 ===================== -->
   <section class="gutter" id="q1">
+    <div class="col">
+      <div class="qhead"><span class="qn">Q1</span><p class="eyebrow">Trend and the 2023 season</p><h2>Fewer fires, extreme seasons</h2></div>
+      <div class="prose"><p>Fewer fires are reported each year, but area burned has no clear trend: it swings, and the two biggest years are recent. 2023 burned <strong>17.6 million hectares</strong>, twice any other year.</p></div>
+    </div>
     <div class="wide">
-      <div class="chapter-head text" style="margin-inline:0">
-        <p class="kicker">Chapter 01 · Trend</p>
-        <h2>A record without a trend</h2>
-        <p class="question">Is the area burned each year increasing, and how unusual was 2023?</p>
-        <div class="short"><span class="kicker">Short answer</span><p>Not steadily. Years swung with no significant trend from 1980 to 2022; then came three of the seven largest seasons on record.</p></div>
-      </div>
-      <div class="prose text" style="margin-inline:0">
-        <p>Over the full record the area burned does rise (Spearman ρ = 0.50, p &lt; 0.001), but most of that comes from the low totals of the 1960s and 1970s, when remote northern fires were less closely watched. From 1980 to 2022 there is <strong>no significant trend</strong> (ρ = 0.07, p = 0.65): years swing between under 1 and 7.5 million hectares with no direction. Meanwhile the <em>number</em> of fires fell from a 1989 peak of 12,015 to about 6,200 a year, almost all of it fewer human-caused fires. Canada now has fewer fires, but when a bad year comes it is far worse.</p>
-      </div>
-
-      <figure class="fig" id="f1">
-        <header><p class="kicker">Figure 1 · Line chart</p><h3>2023 burned 2.3 times the previous record</h3><p class="sub">Area burned in Canada each season, 1959–2025. Grey: each year. Dark: trailing 10-year average. Drag the slider under the chart to zoom; click any year to open it in the season explorer.</p></header>
-        <div class="chart" id="c1_annual" role="img" aria-label="Line chart of area burned each year from 1959 to 2025 with a 10-year average. 2023 reaches 17.6 million hectares, far above the 1989 and 1995 peaks of about 7.5 million."></div>
-        <p class="takeaway">2023 burned <b>17.6 million hectares</b> against 7.6 million in 1989, the old record, and 11 times a median year. 2025 (8.7 Mha) and 2024 (5.4 Mha) lift the 10-year average to its highest level.</p>
-        <div class="tools" data-fig="c1_annual" data-why="Time has a natural order, so a line shows both the swings and the long-run level. The scale is linear on purpose: the point is how far 2023 sits above everything else. The 10-year average is trailing (each point uses that year and the nine before), so it never borrows from the future." data-print="figures/fig1_annual_area.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Line chart · Report Fig. 2</p><h3>Fire counts fall; area burned swings, with 2023 and 2025 on top</h3><p class="sub">Canada, 1950–2025. Grey: yearly totals. Colour: trailing 10-year average. Shaded: incomplete reporting before 1980. Click a year to open it below.</p></header>
+        <div class="chart" id="c1_trend" role="img" aria-label="Line charts, 1950 to 2025: the number of fires peaks around 1990 and falls; area burned is volatile, with 2023 at 17.6 million hectares and 2025 at 8.7 million the two largest years"></div>
+        <footer>
+          <p>Since 1980: about 77 fewer fires a year (p &lt; 0.001); no significant trend in area burned (p = 0.10).</p>
+          <details class="why"><summary>Data table: ten largest years</summary><div class="tablewrap" id="topYears"></div></details>
+          <details class="why"><summary>Why this chart</summary><div><p>Time has a meaningful order, so a line shows the trend. Two aligned panels, each with a zero baseline, replace a dual-axis chart, which would let either line be slid up or down to fake a crossing.</p><p>Grey context and a coloured average apply the course's angle, frame and focus. The shading stops the early rise in counts, an artefact of reporting, from reading as a real trend. A trend test backs each claim, so the title says only what the data supports.</p></div></details>
+        </footer>
       </figure>
-
-      <figure class="fig" id="f2">
-        <header><p class="kicker">Figure 2 · Heat map</p><h3>2023 started early and stayed high</h3><p class="sub">Hectares burned by month of report, April–October, on a log colour scale. Solid outline: May–July 2023. Click a column to open that season.</p></header>
-        <div class="chart" id="c2_heatmap" role="img" aria-label="Heat map of area burned by year and month: June and July are dark in most years, and May to July 2023 are among the darkest cells"></div>
-        <p class="takeaway">Nearly all area burns from May to August; April–October holds 99.6% of it. <b>May 2023 alone burned 6.45 million hectares</b>, more than any full year except 1989 and 1995. The data do not show the season starting earlier over time: the median start of large fires moved slightly later, from day 180 in the 1960s to day 190 in the 2020s.</p>
-        <div class="tools" data-fig="c2_heatmap" data-why="Two ordered dimensions (67 years by 7 months) of one amount fit a heat map. A quiet month and a record month differ by more than 10,000 times, so the colour scale is logarithmic; on a linear scale all but a handful of cells would be blank." data-print="figures/fig2_year_month_heatmap.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Ranked bar chart</p><h3>2023 stands alone: twice the next-worst year, nine times a typical one</h3><p class="sub">Area burned in each year since complete reporting began (1980–2025), ranked from largest to smallest. Red: 2023. Labelled: 2025. Click a bar to open that season below.</p></header>
+        <div class="chart" id="c12_ranked" role="img" aria-label="Ranked bars of area burned per year, 1980 to 2025: 2023 at 17.6 million hectares is 2.0 times the next year, 2025 at 8.7 million, and 9 times the median year of 1.9 million"></div>
+        <footer>
+          <p>2023 (17.6 Mha) is 2.0× the next-worst year and 9× the median year (1.9 Mha). The next three are 1989, 1995 and 1981, so 2025 is the only other recent year near the top.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The line chart above shows when; this chart answers how unusual. Sorting the years by size turns 'record' into a distance you can see: the gap between the first bar and the rest (ranked bars). Only 2023 and 2025 carry colour, and the dotted line marks a typical year. A box plot would hide which year is which.</p></div></details>
+        </footer>
       </figure>
-
-      <div class="explorer" id="season" aria-labelledby="seasonTitle">
-        <div class="explorer-head">
-          <div><p class="kicker">Season explorer</p><h3 id="seasonTitle">Pick any season</h3></div>
-          <div class="ctrl">
-            <button class="icon-btn" type="button" id="yPrev" aria-label="Previous year">‹</button>
-            <input type="range" id="yRange" min="1959" max="2025" value="2023" aria-label="Year">
-            <button class="icon-btn" type="button" id="yNext" aria-label="Next year">›</button>
-            <button class="btn sm" type="button" id="yRecord">Show the record</button>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Heatmap · Report Fig. 3</p><h3>A narrow early-summer window, and 2023 lit it early</h3><p class="sub">Hectares burned per month, 1950–2025, on a square-root colour scale. Hover any cell for its value; click a column to open that season below.</p></header>
+        <div class="chart" id="c2_heatmap" role="img" aria-label="Heatmap of area burned by month and year: burning is concentrated in May to August, and May 2023 is the largest May on record"></div>
+        <footer>
+          <p>May to August holds 97% of the dated area burned. In May 2023 alone, 6.5 million hectares burned, the largest May in 76 years.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Two ordered dimensions (76 years × 8 months) of one magnitude fit a heatmap best. A square-root scale keeps zero at zero, so the record months stand out. A log scale made every summer cell nearly black.</p></div></details>
+        </footer>
+      </figure>
+      <div class="xp" id="season" aria-labelledby="seasonTitle">
+        <div class="xp-head">
+          <div><p class="eyebrow">Season explorer</p><h3 id="seasonTitle">Pick any season</h3></div>
+          <div class="xp-ctrl">
+            <button class="btn" type="button" id="yPrev" aria-label="Previous year">‹</button>
+            <input type="range" id="yRange" min="1950" max="2025" value="2023" aria-label="Year">
+            <button class="btn" type="button" id="yNext" aria-label="Next year">›</button>
+            <button class="btn" type="button" id="yRecord">Show the record</button>
           </div>
         </div>
-        <div class="card" id="yearCard" aria-live="polite"></div>
+        <div class="xp-card" id="yearCard" aria-live="polite"></div>
+        <p class="src">Ranked among all 76 seasons, 1950–2025. Years before 1980 have incomplete reporting.</p>
       </div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Treemap</p><h3>2023 burned in five provinces and territories at once</h3><p class="sub">Area burned in 2023 by the province or territory where each fire burned. Tile area is proportional to hectares. Red: over 1.5 million ha.</p></header>
+        <div class="chart" id="c3_treemap" role="img" aria-label="Treemap of area burned in 2023: Quebec 4.3, Northwest Territories 4.3, Alberta 3.2, BC 2.9 and Saskatchewan 1.8 million hectares"></div>
+        <footer>
+          <p>Quebec and the Northwest Territories, 4.3 million hectares each, made up half of 2023. Alberta, British Columbia and Saskatchewan added 1.8–3.2 million each; the five together hold 93% of the year.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>This is a part-to-whole question with 13 parts. A treemap handles many parts better than a pie or sunburst. Colour marks only the five tiles over 1.5 million hectares and does not repeat the size. Fires are placed by where they burned, so Parks Canada fires count in their province.</p></div></details>
+        </footer>
+      </figure>
     </div>
   </section>
 
   <!-- ===================== Q2 ===================== -->
   <section class="gutter" id="q2">
+    <div class="col">
+      <div class="qhead"><span class="qn">Q2</span><p class="eyebrow">Lightning vs people</p><h2>Two causes, two different problems</h2></div>
+      <div class="prose"><p>People start most fires, near roads and towns, where they are put out fast. Lightning starts fewer, deep in the forest, and those are the fires that grow.</p></div>
+    </div>
     <div class="wide">
-      <div class="chapter-head text" style="margin-inline:0">
-        <p class="kicker">Chapter 02 · Causes</p>
-        <h2>Two causes, two different problems</h2>
-        <p class="question">How do lightning- and human-caused fires differ in where, when and how much they burn?</p>
-        <div class="short"><span class="kicker">Short answer</span><p>People start most fires, in spring and near towns, and they stay small. Lightning starts fewer, in midsummer and far away, and burns 85% of the land.</p></div>
-      </div>
-      <div class="prose text" style="margin-inline:0"><p>Human fires start where people are: 48% of them south of 50°N, against 24% of lightning fires. Near roads and towns a fire is found and attacked quickly; in remote forest it can burn for weeks. That is why only 1.6% of human fires grow past 200 ha, against 8.6% of lightning fires.</p></div>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 3 · 100% stacked bars</p><h3>Lightning starts 44% of fires but burns 85% of the area</h3><p class="sub">Share of fires (left) and of area burned (right) by cause, for Canada and each province or territory, ordered by total area burned. Prince Edward Island (74 ha in 67 years) is left out.</p></header>
-        <div class="chart" id="c3_share" role="img" aria-label="Paired 100 percent bars by province: lightning's share of area burned is far above its share of fires everywhere except New Brunswick and Nova Scotia"></div>
-        <p class="takeaway">The gap holds almost everywhere: in Quebec lightning starts <b>28% of fires yet burns 90% of the area</b>. Only New Brunswick and Nova Scotia, where people start almost every fire, break the pattern, and very little burns there.</p>
-        <div class="tools" data-fig="c3_share" data-why="This is a part-to-whole question asked twice: what share of fires, and what share of area. Paired 100% bars on one shared province axis let each row be read left to right, and give small provinces the same width as large ones so they are not lost." data-print="figures/fig3_cause_by_province.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Waffle charts · Report Fig. 4</p><h3>People start most fires; lightning burns most of the land</h3><p class="sub">Each square is 1% of all fires (left) or of all hectares burned (right), 1950–2025.</p></header>
+        <div class="waffles" id="waffles"></div>
+        <footer>
+          <details class="why"><summary>Why this chart</summary><div><p>The story is two part-to-whole splits side by side. Waffles make percentages countable and always total 100. Squares are rounded with the largest-remainder method so each grid holds exactly 100.</p></div></details>
+        </footer>
       </figure>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 4 · Radial chart</p><h3>People burn in spring, lightning in summer</h3><p class="sub">Share of each cause's fires reported in each week of the year, so the two shapes compare timing, not volume. Unknown-cause fires (2.5%) are left out.</p></header>
-        <div class="chart" id="c4_radial" role="img" aria-label="Radial chart of the weekly share of fires: human fires peak in early May, lightning fires peak in late July"></div>
-        <p class="takeaway"><b>41% of human fires start in April and May</b>, after snowmelt but before new growth greens the forest floor. Lightning follows the thunderstorms: <b>90% of lightning fires start in June–August</b>, peaking in late July. Prevention aimed at people mainly changes spring fire numbers; the area burned is driven by summer lightning.</p>
-        <div class="tools" data-fig="c4_radial" data-why="The year is a cycle, and a radial chart keeps December next to January. The lines have no fill, because filled radial areas grow with the square of the value and exaggerate the peaks." data-print="figures/fig4_fire_season_radial.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">100% stacked bars</p><h3>In almost every region, lightning's share of the land burned far exceeds its share of fires</h3><p class="sub">Cause shares of fires (left) and of area burned (right), Canada and each province or territory with over 1,000 fires, sorted by lightning's share of area.</p></header>
+        <div class="key" aria-hidden="true"><span><i style="background:var(--lightning)"></i>Lightning</span><span><i style="background:var(--human)"></i>Human</span><span><i style="background:var(--unknown)"></i>Unknown</span></div>
+        <div class="chart" id="c13_share" role="img" aria-label="Paired 100 percent bars of cause shares by province: lightning's share of area exceeds its share of fires by 17 to 68 points everywhere except New Brunswick and Nova Scotia"></div>
+        <footer>
+          <p>Lightning starts 44% of fires but burns 84% of the area. Only in New Brunswick and Nova Scotia does the gap close.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The waffles give the national split; this asks whether it holds everywhere. Paired 100% bars share one category axis, so each row reads left to right as fires, then area (part-to-whole). Absolute totals are in the next chart; here every region gets the same width so small ones are not lost.</p></div></details>
+        </footer>
       </figure>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 5 · Treemap and sunburst</p><h3>Where the land burns, and what started it</h3><p class="sub">Area burned by large fires (200 ha or more), 1959–2025, by province and cause, in two orders. Click a tile or slice to zoom in; click the top bar or centre to zoom out.</p></header>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Line chart · Report Fig. 5</p><h3>People burn in spring, lightning in summer</h3><p class="sub">Share of each cause's fires by month. Hover a point for its value.</p></header>
+        <div class="chart" id="c5_months" role="img" aria-label="Line chart of the monthly share of fires: human fires peak in May, lightning fires peak in July"></div>
+        <footer>
+          <p>42% of human-caused fires start in spring (March–May); 90% of lightning fires start in summer (June–August).</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Both causes share one percentage axis, so the peaks are compared by position, which people read most accurately. We first tried a radar chart, which keeps December next to January, but distances from a centre are harder to compare, so we dropped it (test and kill).</p></div></details>
+        </footer>
+      </figure>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Ranked stacked bars · Report Fig. 6</p><h3>Lightning burns most of the land in every major fire region</h3><p class="sub">Total area burned 1980–2025 (the same years as the trend tests and the choropleth) by the province or territory where the fire burned, and by cause. Ranked, zero baseline.</p></header>
+        <div class="chart" id="c6_bars" role="img" aria-label="Stacked bars of total area burned 1980 to 2025 by province and cause: the Northwest Territories lead with 31 million hectares, 99 percent from lightning"></div>
+        <footer>
+          <p>In every region where much land burns, lightning causes 75–99% of it. The Maritimes together burned just 0.15 million hectares.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Comparing magnitudes across 13 categories is a bar chart's job. Bars are ranked rather than alphabetical and start at zero. A map of the same totals would let large territories dominate by size alone.</p></div></details>
+        </footer>
+      </figure>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Treemap and sunburst</p><h3>Where the land burns, and what started it</h3><p class="sub">Area burned by large fires (200 ha or more), 1950–2025, by province and cause, in two orders. Click a tile or slice to zoom in; click the top bar or centre to zoom out.</p></header>
         <div class="pair">
-          <div><p class="pair-label"><b>Province first</b> · treemap</p><div class="chart" id="c5_treemap" role="img" aria-label="Treemap of area burned by large fires by province and cause: the Northwest Territories and Saskatchewan are the largest, mostly lightning"></div></div>
-          <div><p class="pair-label"><b>Cause first</b> · sunburst</p><div class="chart" id="c5_sunburst" role="img" aria-label="Sunburst of area burned by large fires, cause first then province: lightning holds most of the area"></div></div>
+          <div><p class="pair-label"><b>Province first</b> · treemap</p><div class="chart" id="c17_treemap" role="img" aria-label="Treemap of area burned by large fires by province and cause: the Northwest Territories is the largest, almost all lightning"></div></div>
+          <div><p class="pair-label"><b>Cause first</b> · sunburst</p><div class="chart" id="c17_sunburst" role="img" aria-label="Sunburst of area burned by large fires, cause first then province: lightning holds 85 percent"></div></div>
         </div>
-        <p class="takeaway">Lightning fills most of every large province's tile. <b>The Northwest Territories alone hold about a quarter</b> of all area burned, almost all of it from lightning.</p>
-        <div class="tools" data-fig="c5_treemap" data-why="The same two-level breakdown read in both orders: where does it burn, and what starts the fires that burn it. Size is proportional to hectares, so the largest areas dominate at a glance, and both views zoom on click for the small provinces."></div>
+        <footer>
+          <p>Lightning fills most of every large province's tile and holds 85% of the area of large fires. The Northwest Territories alone hold nearly a quarter (23%).</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The same two-level breakdown read in both orders: where does it burn, and what starts the fires that burn it. Size is proportional to hectares, so the largest areas dominate at a glance, and both views zoom on click for the small provinces. Adapted from our team site.</p></div></details>
+        </footer>
+      </figure>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Dot maps · Report Fig. 7</p><h3>Lightning strikes the remote north; people start fires where they live</h3><p class="sub">Every fire start, 1950–2025. One dot per fire. The blank southern Prairies are farmland outside agency fire reporting, not fire-free land.</p></header>
+        <div class="controls" role="group" aria-label="Choose cause">
+          <button class="btn" type="button" data-cause="lightning" aria-pressed="true">Lightning · <span class="num">195,246</span></button>
+          <button class="btn" type="button" data-cause="human" aria-pressed="false">Human · <span class="num">242,032</span></button>
+        </div>
+        <div class="stack" id="dotStack" role="img" aria-label="Dot maps of fire starts: lightning starts spread across the remote boreal interior; human starts follow roads, rivers and the populated south"></div>
+        <footer>
+          <p>Lightning starts spread across the boreal interior. Human starts trace highways, rivers, rail lines and the populated south.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>A geographic scatter with tiny, translucent dots lets density draw the pattern (overplotting). Showing one cause at a time on an identical extent works as small multiples. One map with two colours would mix and overplot.</p></div></details>
+        </footer>
       </figure>
     </div>
   </section>
 
   <!-- ===================== Q3 ===================== -->
   <section class="gutter" id="q3">
+    <div class="col">
+      <div class="qhead"><span class="qn">Q3</span><p class="eyebrow">Extremes</p><h2>A few huge fires do almost all the burning</h2></div>
+      <div class="prose"><p>Most fires stay tiny. Nearly all the burned land comes from the few that get away, and since 1980 those lightning fires have been getting bigger.</p></div>
+    </div>
     <div class="wide">
-      <div class="chapter-head text" style="margin-inline:0">
-        <p class="kicker">Chapter 03 · Extremes</p>
-        <h2>A few huge fires burn almost everything</h2>
-        <p class="question">Do a small number of very large fires account for most of the area, and has the typical large fire grown?</p>
-        <div class="short"><span class="kicker">Short answer</span><p>Yes on both counts. 742 fires burned half of all the area since 1959, and the median large fire has roughly doubled since the 1960s.</p></div>
-      </div>
-      <div class="prose text" style="margin-inline:0"><p>Most fires are tiny. The area comes from the rare fires that escape, and the largest of those have been getting larger. The single largest fire in the record, a 1995 lightning fire in the Northwest Territories, burned 1.05 million hectares by itself, more than most full years in the 1960s.</p></div>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 6 · Histogram</p><h3>Most fires are under a hectare; most area comes from fires over 10,000</h3><p class="sub">392,647 fires with a recorded size, in the same log-size bands: share of fires (grey) and share of area burned (orange). Fires recorded as 0 ha are left out.</p></header>
-        <div class="chart" id="c6_sizes" role="img" aria-label="Grouped bars by fire size band: shares of fires pile up below 1 hectare, while shares of area sit almost entirely above 1,000 hectares"></div>
-        <p class="takeaway">The two distributions barely overlap. <b>Fires of 200 ha or more are 4.8% of all fires but 98.9% of the area burned.</b></p>
-        <div class="tools" data-fig="c6_sizes" data-why="A histogram shows the shape of a distribution. Fire size spans eight orders of magnitude, so the bands are logarithmic. Drawing count and area on the same bands shows directly that the fires people see most often are not the ones that burn the land." data-print="figures/fig5_size_concentration.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Mirrored histogram · Report Fig. 8</p><h3>5.3% of fires, 98.9% of the area</h3><p class="sub">408,419 fires with a recorded size, log scale: share of fires (top) and share of area burned (bottom) in each size band. Red: 200 ha and larger.</p></header>
+        <div class="chart" id="c7_hist" role="img" aria-label="Mirrored histogram of fire sizes: most fires are under 1 hectare, but fires of 200 hectares or more hold 98.9 percent of the area"></div>
+        <footer>
+          <p>The largest 1% of fires burned 83% of the area.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>A histogram shows the shape of a distribution, and fire size spans eight orders of magnitude, so the axis is logarithmic. Both panels are percentages, so mirroring them is not a dual axis. Bins are aligned so that 200 ha, the CNFDB large-fire threshold, is an edge.</p></div></details>
+        </footer>
       </figure>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 7 · Cumulative share curve</p><h3>742 fires burned half of all the land</h3><p class="sub">Fires ranked from largest to smallest, against the running share of all hectares they burned. Log scale on the horizontal axis.</p></header>
-        <div class="chart" id="c7_concentration" role="img" aria-label="Cumulative share curve: the largest 742 fires, 0.2 percent, burned half the area; the largest 1 percent burned 83 percent"></div>
-        <p class="takeaway">The largest 0.2% of fires account for half of all area burned, <b>the largest 1% for 83%</b>, and the largest 5% for 98.8%. Measured by area, Canada's fire problem comes down to a few hundred fires.</p>
-        <div class="tools" data-fig="c7_concentration" data-why="The histogram shows the shape; a cumulative curve reads concentration directly as 'the top x% burned y%'. On a linear axis the whole story would sit in the first pixel, so the share of fires is logarithmic."></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Concentration curve</p><h3>Just 766 fires burned half of all the land burned since 1950</h3><p class="sub">Fires with a recorded size (408,419), ranked largest first, against the cumulative share of all hectares they burned. Log scale on the horizontal axis.</p></header>
+        <div class="chart" id="c14_concentration" role="img" aria-label="Concentration curve: the largest 766 fires, 0.19 percent, burned half the area; the largest 1 percent burned 83 percent; fires of 200 hectares or more, 5.3 percent, burned 98.9 percent"></div>
+        <footer>
+          <p>766 fires (0.19%) account for half the area; the largest 1% for 83%; fires of 200 ha or more (5.3%) for 98.9%.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The histogram shows the shape; a cumulative curve (a Lorenz curve) reads concentration directly as 'the top x% burned y%'. The horizontal axis is logarithmic, otherwise the whole story would sit in the first pixel. Three marked points carry the numbers so no one has to read them off the curve.</p></div></details>
+        </footer>
       </figure>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 8 · Box plots</p><h3>The typical large fire has roughly doubled in size</h3><p class="sub">Fires of 200 ha or more by decade, log scale. Boxes: middle 50%. Whiskers: 10th–90th percentiles. Labels: median. Above: share of large fires over 10,000 ha. The 2020s cover 2020–2025.</p></header>
-        <div class="chart" id="c8_decades" role="img" aria-label="Box plots of large fire size by decade: the median rises from 782 hectares in the 1960s to 1,617 in the 2020s"></div>
-        <p class="takeaway">The median large fire grew from <b>782 ha in the 1960s to 1,617 ha in the 2020s</b>, and the share over 10,000 ha from 8% to 20%. The rise is not steady (the 2000s dip), and the biggest change is at the top: the 90th-percentile fire of the 2020s is almost three times that of the 1960s.</p>
-        <div class="tools" data-fig="c8_decades" data-why="Box plots compare whole distributions side by side. Only large fires are used, because small fires were badly under-reported in early decades; comparing all fires would make the past look like it had only big ones." data-print="figures/fig6_large_fire_size_by_decade.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Line chart of yearly medians · see Report Fig. 9</p><h3>Since 1980 the typical escaped lightning fire has grown; human fires have not</h3><p class="sub">Median size of fires that grew past 1 ha, each year 1980–2025. Log scale.</p></header>
+        <div class="chart" id="c8_medians" role="img" aria-label="Yearly median size of escaped fires, 1980 to 2025: lightning medians rise from under 10 hectares to about 50; human medians stay near 3 to 4 hectares"></div>
+        <footer>
+          <p>Lightning: rising (ρ = 0.68, p &lt; 0.001). Human: no significant change (ρ = 0.28).</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The printed report shows the full distribution in each decade as a boxen plot, which keeps the heavy tail visible. Here we plot the yearly medians that the trend test uses, so the picture and the statistic come from the same numbers. Starting in 1980 avoids the incomplete early reporting; the 2020s are a partial decade.</p></div></details>
+        </footer>
       </figure>
     </div>
   </section>
 
   <!-- ===================== Q4 ===================== -->
   <section class="gutter" id="q4">
+    <div class="col">
+      <div class="qhead"><span class="qn">Q4</span><p class="eyebrow">Geography</p><h2>A stable belt that spreads west</h2></div>
+      <div class="prose"><p>The fire belt runs from Yukon to Quebec and has not moved north. It has spread west: BC's share rose from 1–5% to 21%, moving the centre of burning about 370 km. Drag the slider to watch it.</p></div>
+    </div>
     <div class="wide">
-      <div class="chapter-head text" style="margin-inline:0">
-        <p class="kicker">Chapter 04 · Places</p>
-        <h2>A stable belt, with British Columbia joining it</h2>
-        <p class="question">Where are Canada's wildfire hotspots once province size is taken into account, and have they shifted?</p>
-        <div class="short"><span class="kicker">Short answer</span><p>The west-central boreal belt (Saskatchewan, Manitoba, the NWT, Alberta). It has burned in every decade; the change is BC's share, up from 1–5% to 21%.</p></div>
-      </div>
-      <div class="prose text" style="margin-inline:0"><p>A map of total area burned would put the Northwest Territories first simply because it is large. Scaled by land area, the hotspot is a band of boreal forest and Shield across the west-centre of the country. Quebec and Ontario have large totals but moderate rates, the Atlantic provinces burn very little, and Nunavut, mostly above the tree line, barely burns at all.</p></div>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 9 · Choropleth</p><h3>Saskatchewan burns hardest for its size</h3><p class="sub">Average hectares burned per 1,000 km² of land per year, 1959–2025. Click a province, or pick one below, to see its profile.</p></header>
-        <div class="chart" id="c9_choropleth" role="img" aria-label="Choropleth of hectares burned per 1,000 square kilometres per year: Saskatchewan 782, Manitoba 555, Northwest Territories 497, Alberta 413"></div>
-        <div class="explorer" id="province" style="margin-top:.25rem" aria-labelledby="provTitle">
-          <div class="explorer-head">
-            <div><p class="kicker">Province profile</p><h3 id="provTitle">Saskatchewan</h3></div>
-            <div class="ctrl"><label class="sr" for="pSelect">Province or territory</label><select id="pSelect"></select></div>
-          </div>
-          <div class="card" id="provCard" aria-live="polite"></div>
-        </div>
-        <div class="tools" data-fig="c9_choropleth" data-why="A choropleth must show a rate, not a total, or big regions look important just for being big. Area burned is divided by land area and by the 67 years of record. Classes rather than a smooth scale let each province's band be read off the legend, and every value is printed on the map." data-print="figures/fig7_choropleth_rate.png"></div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Small multiples · Report Fig. 10</p><h3>Every decade burns the same belt, but it spreads west into BC</h3><p class="sub">Mapped burn perimeters, one decade per map, same extent and scale. Dot: area-weighted centre of burning. Top right: mapped area per year.</p></header>
+        <div class="multiples" id="multiples" role="img" aria-label="Six maps of burn scars by decade, 1970s to 2020s: the same boreal belt each time; mapped area per year is 1.3, 2.7, 2.5, 1.6, 2.8 and 5.5 million hectares"></div>
+        <footer>
+          <p>Same latitude every decade; BC's share climbs from 1–5% to 21%. Without 2023, the 2020s burn the same as the 2010s.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>The animated map below layers newer scars over older ones, so earlier decades are partly hidden. Small multiples show each decade on its own identical map, so the eye compares like with like. Normalising to area per year keeps the short decades (1972–79, 2020–24) fair.</p></div></details>
+        </footer>
       </figure>
-
-      <figure class="fig">
-        <header><p class="kicker">Figure 10 · Map of burn perimeters</p><h3>Fifty years of burn scars, decade by decade</h3><p class="sub">Mapped perimeters of every fire of 200 ha or more, 1972–2024, coloured by decade, oldest lightest. Press Play or drag the slider to add the decades in order.</p></header>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Animated map of burn perimeters</p><h3>Half a century of burn scars, and the moving centre of burning</h3><p class="sub">Mapped perimeters of 15,578 fires, 1972–2024, coloured by decade. Dots: area-weighted centre of burning in each decade. Lambert conformal conic projection.</p></header>
         <div class="controls">
-          <button class="btn sm" id="play" type="button" aria-pressed="false">▶ Play</button>
-          <input id="decade" type="range" min="0" max="5" step="1" value="5" aria-label="Show decades up to" aria-describedby="readout">
-          <span class="readout" id="readout" aria-live="polite"></span>
+          <button class="btn" id="play" type="button" aria-pressed="false">Play</button>
+          <label for="decade">Up to</label>
+          <input id="decade" type="range" min="0" max="5" step="1" value="5" aria-describedby="readout">
+          <span class="readout num" id="readout"></span>
         </div>
-        <div class="stack" id="scarStack" role="img" aria-label="Map of burn scars by decade: the scars cluster in the same boreal belt in every decade, with more in British Columbia since 2010"></div>
-        <div class="legend-ramp" id="ramp" aria-hidden="true"></div>
-        <div class="tools" data-fig="" data-why="Q4 is about place, and only a map shows where the belt lies. The decades are added in order with the newest drawn on top, so you can watch the scars accumulate; the readout gives each decade's area and British Columbia's share, so the change is measured, not just eyeballed." data-explore="interactive/fig8_perimeters_map.html"></div>
+        <div class="stack" id="scarStack" role="img" aria-label="Map of burn scars by decade with the centre of burning for each decade; the centre moves west from Manitoba toward Saskatchewan and Alberta"></div>
+        <div class="ramp" id="ramp" aria-hidden="true"></div>
+        <footer>
+          <p class="src">Source: CNFDB burned-area polygons, NRCan. Provinces: Natural Earth. Perimeters simplified to 1 km for display. The 1970s polygons are the least complete, and the 2020s hold five seasons.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Q4 is about place, and only a projected map shows where the belt lies. It extends the course's scatter of locations to real perimeters. Colour is a single sequential ramp by decade (light theme: pale to dark; dark theme: dark to glowing), with the newest decade drawn on top. Because newer scars cover older ones, the "has it shifted?" answer is measured, not eyeballed: each dot is the decade's area-weighted centre, and the readout gives area burned per year so decades of different length compare fairly.</p></div></details>
+        </footer>
       </figure>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Choropleth · Report Fig. 11</p><h3>Scaled by land area, Saskatchewan burns hardest</h3><p class="sub">Average hectares burned per 1,000 km² of land per year, 1980–2025, by where the fires burned. Click a province to open its profile below.</p></header>
+        <div class="stack" id="rateStack" role="group" aria-label="Choropleth of hectares burned per 1,000 square kilometres per year: Saskatchewan 935, Manitoba 604, Alberta 554, Northwest Territories 531, Yukon 367, BC 288, Quebec 249, Ontario 191"></div>
+        <div class="ramp" id="rateRamp" aria-hidden="true"></div>
+        <footer>
+          <p>Saskatchewan, Manitoba and Alberta burn the most per unit of land; the Northwest Territories, first in total area, is fourth.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>Totals (the ranked bars in Q2) favour the largest territories. A choropleth must show a rate, not a count, or big regions look important just for being big, so area burned is divided by land area and years. Five binned classes on one sequential ramp, with every value printed on the map, so no reader has to match shades to a legend.</p></div></details>
+        </footer>
+      </figure>
+      <div class="xp" id="province" aria-labelledby="provTitle">
+        <div class="xp-head">
+          <div><p class="eyebrow">Province profile</p><h3 id="provTitle">Saskatchewan</h3></div>
+          <div class="xp-ctrl"><label class="sr" for="pSelect">Province or territory</label><select id="pSelect"></select></div>
+        </div>
+        <div class="xp-card" id="provCard" aria-live="polite"></div>
+        <p class="src">Rate: 1980–2025, as on the map. Totals and shares: all fires 1950–2025.</p>
+      </div>
+    </div>
+  </section>
 
-      <figure class="fig">
-        <header><p class="kicker">Figure 11 · Small multiples</p><h3>Every decade burns the same belt; BC's share climbs to 21%</h3><p class="sub">Burn perimeters, one decade per map on the same extent. Top right: area mapped in that decade and the share that fell in British Columbia.</p></header>
-        <div class="multiples" id="multiples" role="img" aria-label="Six maps of burn scars by decade, 1970s to 2020s: the boreal belt burns in every decade; British Columbia's share rises from 1 to 5 percent before 2010 to 13 percent in the 2010s and 21 percent in 2020 to 2024"></div>
-        <p class="takeaway">Most of the pattern is stable: the area-weighted centre of burning stays near 57°N in every decade. The change is in the west: <b>British Columbia held 1–5% of the burned area from the 1970s to the 2000s, then 13% in the 2010s and 21% in 2020–24.</b> We describe the hotspots as stable, with a recent expansion into BC, not as a wholesale shift.</p>
-        <div class="tools" data-fig="" data-why="On a single map newer scars cover older ones. Small multiples give each decade its own identical map, so the eye compares like with like." data-print="figures/fig8_perimeters_by_decade.png"></div>
+  <!-- ===================== Gallery ===================== -->
+  <section class="gutter" id="gallery">
+    <div class="col">
+      <div class="qhead art"><span class="qn">◎</span><p class="eyebrow">Gallery</p><h2>The same data, drawn to be seen</h2></div>
+      <div class="prose"><p>Three plates that trade exact reading for the whole picture. Each uses the real data, and each has an exact chart above.</p></div>
+    </div>
+    <div class="wide">
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Plate A · Fire stripes</p><h3>Seventy-six years, one stripe per year</h3><p class="sub">Each stripe is one year, 1950–2025, coloured by hectares burned (square-root scale). Hover or focus a stripe for its value.</p></header>
+        <div class="stripes" id="stripes" role="img" aria-label="Seventy-six coloured stripes, one per year from 1950 to 2025; the darkest is 2023 at 17.6 million hectares"></div>
+        <div class="stripe-axis" id="stripeAxis" aria-hidden="true"></div>
+        <p class="readout num" id="stripeOut" aria-live="polite">2023 · 17.6 million ha</p>
+        <footer>
+          <details class="why"><summary>Why this plate</summary><div><p>The design borrows from climate "warming stripes": with axes, labels and gridlines removed, colour alone carries the series. The pattern reads instantly, darker years cluster after 1980 and 2023 stands out, but exact values need the line and ranked charts, which is why this sits in the gallery and not in the argument.</p></div></details>
+        </footer>
+      </figure>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Plate B · Fire rings</p><h3>Every week of every season since 1950</h3><p class="sub">Read it like a tree: one ring per year (1950 at the centre, 2025 outside), one sector per week of the year. Colour: hectares burned by fires that started that week. 2023 is outlined.</p></header>
+        <div class="rings-wrap" role="img" aria-label="Circular heatmap of area burned per week and year: burning is concentrated from May to August in every ring; the 2023 ring is dark from May onward">
+          <img class="t-light" src="img/rings_light.png" alt="" loading="lazy"><img class="t-dark" src="img/rings_dark.png" alt="" loading="lazy">
+        </div>
+        <footer>
+          <p>May to August holds almost all the burning, and the outer, recent rings are the darkest.</p>
+          <details class="why"><summary>Why this plate</summary><div><p>A radial heatmap keeps the cyclic year closed, as a calendar does, and stacks 76 seasons so the outer rings stand out. The inner rings are physically smaller, which under-weights early years; that distortion is why the exact version (the heatmap) is a rectangular heatmap.</p></div></details>
+        </footer>
+      </figure>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Plate C · Ember field</p><h3>All 448,447 fire starts as embers</h3><p class="sub">Each point is one fire at its start location, 1950–2025. Bigger and brighter means a larger final size (log scale); the largest fires glow. Drawn on a night map in both themes.</p></header>
+        <div class="night"><img class="gallery-img" src="img/embers.jpg" alt="Map of Canada at night with every fire start as a glowing point: bright yellow embers fill the boreal belt from Yukon to Labrador, smaller pink points crowd the populated south" loading="lazy" width="1950" height="1200"></div>
+        <footer>
+          <p>Bright, large embers fill the remote north, where lightning fires are left to grow. The south glows pink: many small fires near people, quickly put out. It is the dot maps and the size histogram in one picture.</p>
+          <details class="why"><summary>Why this plate</summary><div><p>Size and brightness encode the same variable twice, so the eye goes straight to the large fires. Smallest fires are drawn first and largest last, so big fires are never buried. Overplotting is part of the image here, which is why the precise comparison lives in the dot maps.</p></div></details>
+        </footer>
       </figure>
     </div>
   </section>
 
-  <!-- ===================== conclusions ===================== -->
+  <!-- ===================== Findings ===================== -->
   <section class="gutter" id="findings">
-    <div class="wide">
-      <p class="kicker">Conclusions</p>
-      <h2 style="font-size:clamp(2.4rem,5.5vw,3.75rem);margin-top:.5rem">What the data says</h2>
-      <ol class="verdicts">
-        <li><span class="n">01</span><div><h3>No steady climb, then a break</h3><p>From 1980 to 2022 the area burned swung widely with no significant trend. 2023 burned 2.3 times the old record, and 2023–25 include three of the seven largest years. May–July 2023 were among the largest months ever recorded, but the season as a whole has not started earlier.</p></div><a href="#q1">Figures 1–2</a></li>
-        <li><span class="n">02</span><div><h3>Different causes, different fires</h3><p>Human fires are more numerous, start in spring near settlements and stay small. Lightning fires start in midsummer, often in remote forest, and burn 85% of the area.</p></div><a href="#q2">Figures 3–5</a></li>
-        <li><span class="n">03</span><div><h3>The tail is the story</h3><p>0.2% of fires burned half of all area and 1% burned 83%. The typical large fire has roughly doubled in size since the 1960s, with the largest growth at the top end.</p></div><a href="#q3">Figures 6–8</a></li>
-        <li><span class="n">04</span><div><h3>A stable belt, burning further west</h3><p>Scaled by land area, the hotspot is the west-central boreal belt of Saskatchewan, Manitoba, the Northwest Territories and Alberta. It has stayed in place for fifty years, but British Columbia's share has grown sharply since the 2010s.</p></div><a href="#q4">Figures 9–11</a></li>
-      </ol>
-      <p class="pull text" style="margin-inline:0">Canada's burned area is set by a few very large, mostly lightning-caused summer fires in the boreal west. Those fires are getting larger, and each of the last three seasons ranks among the seven largest on record. <em>Whether 2023–25 is a lasting change cannot be settled from three years, but it is the part of the record most worth watching.</em></p>
+    <div class="col"><div class="qhead"><span class="qn">→</span><p class="eyebrow">Conclusions</p><h2>What the data says</h2></div></div>
+    <div class="wide answers">
+      <article><span class="qn">Q1</span><h3>Fewer fires, extreme seasons</h3><p>Fire counts have fallen since 1980 (p &lt; 0.001). Area burned has no significant linear trend, but the two largest years on record are recent: 2023 (17.6 Mha, with a record May and big fires in five provinces and territories at once) and 2025 (8.7 Mha). The season itself has not started earlier, so 2023 looks exceptional rather than the end of a slow shift. Evidence: the Q1 charts (report Figs. 2–3).</p></article>
+      <article><span class="qn">Q2</span><h3>Different causes, different fires</h3><p>Human fires are common, start in spring and stay close to people. Lightning fires are fewer, come in midsummer in remote forest, and cause 84% of the area burned. Evidence: the Q2 charts (report Figs. 4–7).</p></article>
+      <article><span class="qn">Q3</span><h3>The tail is the story</h3><p>Fires of 200 ha or more are 5.3% of fires but 98.9% of the area. Since 1980 the yearly median escaped lightning fire has risen (Spearman ρ = 0.68, p &lt; 0.001); human fires show no significant change. Evidence: the Q3 charts (report Figs. 8–9).</p></article>
+      <article><span class="qn">Q4</span><h3>A stable belt that spreads west</h3><p>The belt has not moved north, but it has spread west into BC, and its centre moved about 370 km west. The 2020s rate doubled only because of 2023. Per unit of land, the Prairie provinces burn hardest. Evidence: the Q4 maps (report Figs. 10–11).</p></article>
     </div>
   </section>
 
   <section class="gutter" id="method">
+    <div class="col"><div class="qhead"><span class="qn">∴</span><p class="eyebrow">Method and limits</p><h2>How we built it</h2></div></div>
+    <div class="wide notes">
+      <div><h4>Data</h4><ul>
+        <li>CNFDB point data (448,447 fires, 1950–2025) and burned-area polygons (1972–2024), Natural Resources Canada, Open Government Licence – Canada.</li>
+        <li>Province boundaries: Natural Earth (public domain).</li>
+      </ul></div>
+      <div><h4>Cleaning decisions</h4><ul>
+        <li>Dropped year codes of −999 and 171 sparse pre-1950 records.</li>
+        <li>Each fire is placed in the province or territory where it burned (a spatial join), not by the agency that reported it.</li>
+        <li>Yearly totals match NRCan's published NFDB summary within 0.6% in every year except 1979.</li>
+        <li>Unknown causes are kept and shown in green, never dropped.</li>
+        <li>Fire sizes are often recorded at 0.1 ha, so size trends use fires of 1 ha or more.</li>
+      </ul></div>
+      <div><h4>Statistics and limits</h4><ul>
+        <li>Trends are tested over 1980–2025, when reporting is complete: Kendall's τ with a Theil–Sen slope, and Spearman's ρ for yearly medians.</li>
+        <li>New Brunswick reports from 1980 and PEI from 2018; the 2020s are a partial decade.</li>
+        <li>Trends are associations, not causes: suppression policy and satellite mapping changed over the period.</li>
+        <li>Cause is Unknown for 4% of the area burned.</li>
+      </ul></div>
+      <div><h4>Tools</h4><ul>
+        <li>Python: pandas, Matplotlib and Seaborn for the printed figures; Plotly Express for this site; GeoPandas for the maps.</li>
+        <li>Every figure is reproducible from one notebook (<code>canada_on_fire.ipynb</code>), which holds each figure's full code.</li>
+        <li>Team: Md. Omar Shohid Khan, Md Rafid Reaz and Sumaiya Islam Shondhy contributed equally to data preparation, analysis, figures and writing.</li>
+        <li>Team website: <a href="https://rafidreaz.github.io/canada-on-fire/" rel="noopener">rafidreaz.github.io/canada-on-fire</a>.</li>
+        <li>Code: <a href="https://github.com/rafidreaz/canada-on-fire/tree/moskhan" rel="noopener">github.com/rafidreaz/canada-on-fire</a> (branch <code>moskhan</code>).</li>
+        <li>Printed report: <a href="COMP6934_Group15_Project_Report.pdf">COMP6934_Group15_Project_Report.pdf</a> (title page plus 8 pages, 11 figures; its first figure is the infographic at the top of this page).</li>
+      </ul></div>
+    </div>
     <div class="wide">
-      <p class="kicker">Method and limits</p>
-      <h2 style="font-size:clamp(2rem,4.5vw,3rem);margin-top:.5rem">How we built it</h2>
-      <div class="method">
-        <div><h4>Data</h4><ul>
-          <li>CNFDB fire points (448,618 records) and large-fire burn perimeters (16,262 fires of 200 ha or more, 1972–2024), Natural Resources Canada, Open Government Licence – Canada.</li>
-          <li>Province boundaries and land areas: Statistics Canada 2021 boundary file.</li>
-        </ul></div>
-        <div><h4>Cleaning</h4><ul>
-          <li>Removed 9 duplicates, 15,172 fires with an unknown year or dated before 1959, 437 prescribed burns, 74 re-burns and 331 mutual-aid records that would count one fire twice: 432,595 fires remain.</li>
-          <li>National series start in 1959, when most agencies began reporting. Comparisons across decades use only fires of 200 ha or more, because small fires were under-reported early on.</li>
-        </ul></div>
-        <div><h4>Statistics and limits</h4><ul>
-          <li>Trends use Spearman's rank correlation on yearly totals over the full record, from 1980, and over 1980–2022 without the recent extreme years.</li>
-          <li>Monitoring was weaker in the north before the 1970s; month and location are when and where a fire was reported, and very large fires can span months and provinces. Correlations are descriptive: we do not model climate or fuel.</li>
-        </ul></div>
-        <div><h4>Tools, code and team</h4><ul>
-          <li>pandas and GeoPandas for cleaning, Matplotlib for the printed figures, Plotly for this site, Folium for the fire-by-fire map. Colours were checked with a colour-vision validator in both themes.</li>
-          <li>Code: <a href="https://github.com/rafidreaz/canada-on-fire/tree/mrreaz" rel="noopener">github.com/rafidreaz/canada-on-fire</a> (branch <code>mrreaz</code>), notebooks <code>01</code>–<code>05</code>. Printed report: <a href="report.pdf">report.pdf</a>.</li>
-          <li>Group 15: Md. Omar Shohid Khan, Md Rafid Reaz and Sumaiya Islam Shondhy.</li>
-        </ul></div>
-      </div>
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Design process · Table 1 of the printed report</p><h3>What we applied from the course</h3><p class="sub">The course's four stages: brief, working with data, editorial thinking (angle, frame, focus) and design. Figure numbers refer to the printed report.</p></header>
+        <div class="tablewrap"><table class="data course">
+          <thead><tr><th>Technique</th><th>How we applied it</th><th>Report figs.</th></tr></thead>
+          <tbody>
+            <tr><td><b>Angle</b></td><td>One question per figure: trend, timing, share, ranking, place or distribution.</td><td>2–11</td></tr>
+            <tr><td><b>Frame</b></td><td>Trend tests from 1980; earlier years shaded; maps crop the Arctic.</td><td>2, 3, 10</td></tr>
+            <tr><td><b>Focus</b></td><td>Red only for the point being made; grey context; direct labels.</td><td>2, 8, 10</td></tr>
+            <tr><td><b>Test and kill</b></td><td>Dropped a dual axis, pies, a Sankey, a rose and a radar chart.</td><td>2, 5</td></tr>
+            <tr><td><b>Perception</b></td><td>Position on a shared scale first: bars, lines, countable waffles.</td><td>4–6</td></tr>
+            <tr><td><b>Distributions</b></td><td>Log scale with readable labels (1 ha, 1M ha); boxen plots keep the tails.</td><td>8, 9</td></tr>
+            <tr><td><b>Colour</b></td><td>Three colour-blind-safe cause hues; one ramp for magnitude; no rainbow.</td><td>all</td></tr>
+            <tr><td><b>Maps</b></td><td>Canada Lambert projection (EPSG:3978), not Mercator; rates, not totals; fire-level and province-level granularity.</td><td>7, 10, 11</td></tr>
+            <tr><td><b>Infographic</b></td><td>Biggest number first, numbered steps set the reading order.</td><td>1</td></tr>
+            <tr><td><b>Composition</b></td><td>Titles on top, sources at the bottom, legends off the data, white space, one typeface across the charts.</td><td>all</td></tr>
+            <tr><td><b>Integrity</b></td><td>Zero baselines, parts sum to 100%, vector PDF, code and data shared.</td><td>all</td></tr>
+            <tr><td><b>Interactivity</b></td><td>Plotly website: hover details, a decade slider and a cause toggle.</td><td>web</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+    </div>
+    <div class="wide">
+      <figure class="plate" style="margin-inline:0">
+        <header><p class="eyebrow">Coverage heatmap</p><h3>Most agencies report from 1959; New Brunswick from 1980, PEI from 2018</h3><p class="sub">Fires reported per agency per year, log colour scale. Blank: no records. This is why the trend tests start in 1980.</p></header>
+        <div class="chart" id="c16_coverage" role="img" aria-label="Heatmap of fires reported per agency and year: British Columbia, Yukon and Parks Canada report from 1950, most agencies from 1959, New Brunswick from 1980 and PEI from 2018"></div>
+        <footer>
+          <p>Reporting is complete for most agencies from 1959 and for all but PEI from 1980. Earlier totals are lower partly because fewer agencies reported.</p>
+          <details class="why"><summary>Why this chart</summary><div><p>A data-quality check belongs in the open. A heatmap of agency by year shows gaps at a glance; a log scale keeps small agencies visible next to Ontario and Quebec.</p></div></details>
+        </footer>
+      </figure>
     </div>
   </section>
 </main>
 
 <footer class="site gutter">
   <div class="in wide">
-    <span>Canada on Fire · COMP 6934 Group 15 · Memorial University of Newfoundland · Instructor: Dr. Karteek Popuri</span>
-    <span>Data: <a href="https://cwfis.cfs.nrcan.gc.ca/en/fire-history" rel="noopener">CNFDB, Natural Resources Canada</a> · <a href="report.pdf">Report (PDF)</a></span>
+    <span>Group 15: Md. Omar Shohid Khan, Md Rafid Reaz, Sumaiya Islam Shondhy · COMP 6934, Memorial University · Instructor: Dr. Karteek Popuri</span>
+    <span>Data: <a href="https://cwfis.cfs.nrcan.gc.ca/en/fire-history" rel="noopener">CNFDB, Natural Resources Canada</a> · <a href="https://github.com/rafidreaz/canada-on-fire/tree/moskhan" rel="noopener">Code and notebook</a> · <a href="COMP6934_Group15_Project_Report.pdf">Report (PDF)</a></span>
   </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.34.0/plotly.min.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const DECADES = [1970, 1980, 1990, 2000, 2010, 2020];
+  const DLABEL = ["1970s", "1980s", "1990s", "2000s", "2010s", "2020–24"];
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const getJSON = u => fetch(u).catch(() => fetch(u)).then(r => r.json());
-  const fmt = (v, d = 0) => v.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const mha = v => v >= 0.1 ? `${fmt(v, 2)} Mha` : `${fmt(v * 1e6)} ha`;
-  const ICON = {
-    table: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12M6 6.5V13"/></svg>',
-    why: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.2v.1"/></svg>',
-    print: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6V2h8v4M4 11H2.5V6h11v5H12"/><rect x="4" y="9" width="8" height="5"/></svg>',
-    map: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>'
+  const isDark = () => {
+    const t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   };
 
-  /* ---------- theme ---------- */
-  const themeBtn = $("#themeBtn");
-  const syncTheme = () => themeBtn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
+  /* ---------- image stacks (theme pairs) ---------- */
+  const pair = (base, extra = "") =>
+    `<img class="t-light" src="img/${base}_light.png" alt="" loading="lazy" ${extra}><img class="t-dark" src="img/${base}_dark.png" alt="" loading="lazy" ${extra}>`;
+  const scarLayers = DECADES.map(d => pair(`scars_${d}`, `data-dec="${d}"`)).join("");
+  document.getElementById("heroStack").innerHTML = pair("land") + scarLayers;
+  document.getElementById("scarStack").innerHTML = pair("land") + scarLayers;
+  document.getElementById("dotStack").innerHTML = pair("land") +
+    pair("dots_lightning", 'data-cause="lightning"') + pair("dots_human", 'data-cause="human" style="opacity:0"');
+  document.getElementById("rateStack").innerHTML = pair("rate");
+
+  /* ---------- theme toggle (nav) ---------- */
+  const themeBtn = document.getElementById("themeBtn");
+  const syncThemeLabel = () => themeBtn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
   themeBtn.addEventListener("click", () => {
     const next = isDark() ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("cof-theme", next); } catch (e) {}
-    syncTheme();
+    syncThemeLabel();
   });
-  syncTheme();
+  syncThemeLabel();
 
-  /* ---------- reading progress, chapter highlight ---------- */
-  const progress = $("#progress"), rail = $("#rail");
-  const onScroll = () => {
-    const h = document.documentElement;
-    progress.style.width = `${Math.min(100, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100)}%`;
-    rail.classList.toggle("show", h.scrollTop > innerHeight * 0.9);
+  /* ---------- decade scrubber ---------- */
+  const slider = document.getElementById("decade");
+  const readout = document.getElementById("readout");
+  let meta = null;
+  let curK = 5;
+  function drawCentres(k) {
+    if (!meta) return;
+    const H = 100 * meta.aspect, cols = meta.decade_colors[isDark() ? "dark" : "light"];
+    const pts = meta.centres.slice(0, k + 1).map(c => [c.x * 100, c.y * H, c]);
+    const path = pts.map(p => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ");
+    const last = pts[pts.length - 1];
+    document.getElementById("centreSvg").innerHTML =
+      `<polyline points="${path}" fill="none" stroke="${css("--ink")}" stroke-width="0.25"/>` +
+      pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="0.9" fill="${cols[i]}" stroke="${css("--ink")}" stroke-width="0.25"/>`).join("") +
+      `<text x="${last[0] - 1.6}" y="${last[1] + 3.6}" text-anchor="end">${DLABEL[k]} centre</text>`;
+  }
+  function showDecade(k) {
+    curK = k;
+    document.querySelectorAll("#scarStack img[data-dec]").forEach(img => {
+      img.style.opacity = DECADES.indexOf(+img.dataset.dec) <= k ? 1 : 0;
+    });
+    if (meta) {
+      const total = DECADES.slice(0, k + 1).reduce((s, d) => s + (meta.decade_mha[d] || 0), 0);
+      readout.textContent = `1972–${k === 5 ? "2024" : DECADES[k] + 9}: ${total.toFixed(1)} Mha mapped · ${DLABEL[k]}: ${meta.centres[k].mha_yr.toFixed(1)} Mha a year`;
+      drawCentres(k); drawInset(k);
+    }
+  }
+  // inset bar chart: area burned a year by decade; bars fill in as the slider advances
+  function drawInset(k) {
+    const el = document.getElementById("rateInset"); if (!el || !meta) return;
+    const cols = meta.decade_colors[isDark() ? "dark" : "light"];
+    const v = meta.centres.map(c => c.mha_yr), mx = Math.max(...v);
+    const short = ["70s", "80s", "90s", "00s", "10s", "20s"];
+    el.innerHTML = `<p class="it">Mha burned a year</p><div class="bars">` + v.map((x, i) => {
+      const solid = i === 5 ? meta.no2023 / x * 100 : 100;          // 2020s: the part added by 2023 is hatched
+      return `<div class="col${i <= k ? "" : " off"}"><b>${x.toFixed(1)}</b>` +
+        `<div class="bar" style="height:${x / mx * 100}%;--c:${cols[i]}"><span style="height:${solid}%"></span></div><em>${short[i]}</em></div>`;
+    }).join("") + `</div><p class="nt">${k >= 5 ? `Hatched: 2023 alone. Without it, ${meta.no2023.toFixed(1)}` : "&nbsp;"}</p>`;
+  }
+  slider.addEventListener("input", () => showDecade(+slider.value));
+  const play = document.getElementById("play");
+  let timer = null;
+  play.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; play.setAttribute("aria-pressed", "false"); play.textContent = "Play"; return; }
+    let k = 0; slider.value = 0; showDecade(0);
+    play.setAttribute("aria-pressed", "true"); play.textContent = "Pause";
+    timer = setInterval(() => {
+      k += 1; slider.value = k; showDecade(k);
+      if (k >= 5) { clearInterval(timer); timer = null; play.setAttribute("aria-pressed", "false"); play.textContent = "Play"; }
+    }, 900);
+  });
+  function drawRamp() {
+    if (!meta) return;
+    drawInset(curK);
+    const th = isDark() ? "dark" : "light";
+    const cols = meta.decade_colors[th];
+    document.getElementById("ramp").innerHTML =
+      cols.map((c, i) => `<span><i style="background:${c}"></i>${DLABEL[i]}</span>`).join("");
+    const b = meta.rate_bins;
+    document.getElementById("rateRamp").innerHTML = meta.rate_colors[th]
+      .map((c, i) => `<span><i style="background:${c}"></i>${b[i]}–${b[i + 1].toLocaleString()}</span>`).join("");
+    drawCentres(curK);
+  }
+  function drawMultiples(m) {
+    const H = (100 * m.aspect).toFixed(2), top = Math.max(...m.centres.map(c => c.mha_yr));
+    document.getElementById("multiples").innerHTML = DECADES.map((d, i) => {
+      const c = m.centres[i];
+      return `<div class="mini${c.mha_yr === top ? " top" : ""}"><div class="mini-h"><b>${DLABEL[i]}</b><span>${c.mha_yr.toFixed(1)} Mha/yr</span></div>` +
+        `<div class="stack" style="aspect-ratio:1 / ${m.aspect}">${pair("land")}${pair(`scars_${d}`)}` +
+        `<svg class="overlay" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><circle class="c" cx="${(c.x * 100).toFixed(2)}" cy="${(c.y * 100 * m.aspect).toFixed(2)}" r="1.6" fill="var(--ink)" stroke-width="0.6"/></svg></div></div>`;
+    }).join("");
+  }
+  let stripes = null;
+  function drawStripes(s) {
+    if (s) stripes = s.stripes;
+    if (!stripes) return;
+    const cols = stripes[isDark() ? "dark" : "light"];
+    const band = cols.map(c => `<i style="background:${c}"></i>`).join("");
+    const sb = document.getElementById("stripeBand"); if (sb) sb.innerHTML = band;
+    const host = document.getElementById("stripes");
+    host.innerHTML = cols.map((c, i) => `<i style="background:${c}" tabindex="0" data-i="${i}" title="${stripes.years[i]}: ${stripes.mha[i].toFixed(2)} million ha"></i>`).join("");
+    const n = stripes.years.length;
+    document.getElementById("stripeAxis").innerHTML = [1950, 1980, 2000, 2023].map(yr => {
+      const i = stripes.years.indexOf(yr);
+      return `<span class="${yr === 2023 ? "hot" : ""}" style="left:${((i + 0.5) / n * 100).toFixed(2)}%">${yr}</span>`;
+    }).join("");
+  }
+  const stripeOut = document.getElementById("stripeOut");
+  const showStripe = e => {
+    const i = e.target.dataset && e.target.dataset.i;
+    if (i === undefined || !stripes) return;
+    stripeOut.textContent = `${stripes.years[i]} · ${stripes.mha[i].toFixed(2)} million ha`;
   };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  // active chapter = the last one whose top has passed the middle of the screen
-  const CHAPTERS = ["answers", "q1", "q2", "q3", "q4", "findings", "method"].map(id => document.getElementById(id));
-  let activeId = null;
-  const markChapter = () => {
-    const mid = innerHeight * 0.45;
-    const cur = CHAPTERS.filter(s => s.getBoundingClientRect().top <= mid).pop();
-    const id = cur ? cur.id : null;
-    if (id === activeId) return;
-    activeId = id;
-    $$(".top nav a, .rail a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
-  };
-  addEventListener("scroll", markChapter, { passive: true }); markChapter();
+  document.getElementById("stripes").addEventListener("mouseover", showStripe);
+  document.getElementById("stripes").addEventListener("focusin", showStripe);
 
-  /* ---------- figure toolbars: data table, why, printed figure, explorer ---------- */
-  const specs = {};
-  function buildTools(bar) {
-    const items = [];
-    if (bar.dataset.fig) items.push(["table", "Data table"]);
-    if (bar.dataset.why) items.push(["why", "Why this chart"]);
-    if (bar.dataset.print) items.push(["print", "Printed figure"]);
-    if (bar.dataset.explore) items.push(["map", "Explore individual fires"]);
-    bar.innerHTML = items.map(([k, label]) => `<button class="tool" type="button" data-k="${k}" aria-expanded="false">${ICON[k]}${label}</button>`).join("");
-    const panel = document.createElement("div"); panel.className = "panel"; panel.hidden = true; bar.after(panel);
-    bar.addEventListener("click", e => {
+  function setupMaps(m) {
+    meta = m;
+    ["heroStack", "scarStack", "dotStack", "rateStack"].forEach(id =>
+      document.getElementById(id).style.aspectRatio = `1 / ${m.aspect}`);
+    document.getElementById("scarStack").insertAdjacentHTML("beforeend",
+      `<svg class="overlay" id="centreSvg" viewBox="0 0 100 ${(100 * m.aspect).toFixed(2)}" preserveAspectRatio="none" aria-hidden="true"></svg>` +
+      `<div class="inset" id="rateInset" role="img" aria-label="Area burned per year by decade, million hectares: ${m.centres.map((c, i) => DLABEL[i] + " " + c.mha_yr.toFixed(1)).join(", ")}; 2020s without 2023: ${m.no2023.toFixed(1)}"></div>`);
+    document.getElementById("rateStack").insertAdjacentHTML("beforeend",
+      `<svg class="overlay provhit" id="provHit" viewBox="0 0 100 ${(100 * m.aspect).toFixed(2)}" preserveAspectRatio="none">` +
+      Object.entries(m.prov_paths).map(([c, d]) => `<path d="${d}" data-c="${c}" tabindex="0" role="button" aria-label="${c}: ${m.rate[c]} ha per 1,000 km² a year. Open profile"><title>${c}: ${m.rate[c]}</title></path>`).join("") + `</svg>`);
+    const hit = document.getElementById("provHit");
+    const pick = e => { const c = e.target.dataset && e.target.dataset.c; if (!c) return; e.preventDefault(); setProvince(c);
+      document.getElementById("province").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); };
+    hit.addEventListener("click", pick);
+    hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") pick(e); });
+    markProvince();
+    showDecade(5); drawRamp(); drawMultiples(m);
+  }
+
+  /* ---------- adopted from the team site ---------- */
+  const ICON = {
+    table: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12M6 6.5V13"/></svg>',
+    why: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.2v.1"/></svg>',
+    print: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6V2h8v4M4 11H2.5V6h11v5H12"/><rect x="4" y="9" width="8" height="5"/></svg>'
+  };
+  // one button row per chart: each collapsed note becomes a button; the printed report figure is added where one exists
+  function toolbar(footer) {
+    const plate = footer.closest(".plate"), eb = plate && plate.querySelector(".eyebrow");
+    let bar = footer.querySelector(":scope > .tools"), panel = footer.querySelector(":scope > .tpanel");
+    if (!bar) { bar = document.createElement("div"); bar.className = "tools"; panel = document.createElement("div"); panel.className = "tpanel"; panel.hidden = true; footer.append(bar, panel); }
+    const items = [...footer.querySelectorAll(":scope > details.why")].map(d => {
+      d.hidden = true; const lab = d.querySelector("summary").textContent.trim();
+      return { k: /table/i.test(lab) ? "table" : "why", lab, html: () => d.querySelector("summary").nextElementSibling.innerHTML };
+    });
+    const m = eb && eb.textContent.match(/Report Fig\. (\d+)/);
+    if (m) items.push({ k: "print", lab: "Printed figure", html: () => `<img src="img/print/fig${m[1]}.jpg" alt="Report Figure ${m[1]}, as printed" loading="lazy">` });
+    bar.innerHTML = items.map((it, i) => `<button class="tool" type="button" data-i="${i}" aria-expanded="false">${ICON[it.k]}${it.lab}</button>`).join("");
+    panel.hidden = true;
+    bar.onclick = e => {
       const b = e.target.closest("button.tool"); if (!b) return;
       const open = b.getAttribute("aria-expanded") === "true";
       bar.querySelectorAll("button.tool").forEach(x => x.setAttribute("aria-expanded", "false"));
       if (open) { panel.hidden = true; return; }
-      b.setAttribute("aria-expanded", "true"); panel.hidden = false;
-      const k = b.dataset.k;
-      if (k === "why") panel.innerHTML = `<p>${bar.dataset.why}</p>`;
-      if (k === "print") panel.innerHTML = `<img src="${bar.dataset.print}" alt="The printed report version of this figure" loading="lazy">`;
-      if (k === "map") panel.innerHTML = `<p style="margin-bottom:.6rem">Choose a decade at the top right, then zoom, pan and hover a burn area for its year, size and cause. Shows fires of 5,000 ha or more; the map is large and may take a few seconds to load.</p><iframe src="${bar.dataset.explore}" title="Interactive map of burn perimeters by decade"></iframe>`;
-      if (k === "table") {
-        const t = specs[bar.dataset.fig] && specs[bar.dataset.fig].layout.meta.table;
-        panel.innerHTML = t ? `<div class="tablewrap"><table class="data"><thead><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "<p>Loading…</p>";
-      }
-    });
+      b.setAttribute("aria-expanded", "true"); panel.innerHTML = items[+b.dataset.i].html(); panel.hidden = false;
+    };
   }
-  $$(".tools").forEach(buildTools);
+  document.querySelectorAll(".plate footer").forEach(toolbar);
 
-  /* ---------- map layers ---------- */
-  const pair = (base, extra = "") => `<img class="t-light" src="img/${base}_light.png" alt="" loading="lazy" ${extra}><img class="t-dark" src="img/${base}_dark.png" alt="" loading="lazy" ${extra}>`;
-  let meta = null;
-  const slider = $("#decade"), readout = $("#readout");
-  function showDecade(k, stackId = "scarStack") {
-    $$(`#${stackId} img[data-k]`).forEach(img => { img.style.opacity = +img.dataset.k <= k ? 1 : 0; });
-    if (!meta || stackId !== "scarStack") return;
-    const d = meta.decades[k], total = meta.decades.slice(0, k + 1).reduce((s, x) => s + x.mha, 0);
-    readout.textContent = `${d.label}: ${fmt(d.mha, 1)} Mha (${fmt(d.mha_yr, 1)} a year) · BC ${fmt(d.bc)}% · 1972 to date ${fmt(total, 1)} Mha`;
-  }
-  function drawRamps() {
-    if (!meta) return;
-    const cols = meta.colors[isDark() ? "dark" : "light"];
-    const chips = cols.map((c, i) => `<span><i style="background:${c}"></i>${meta.decades[i].label}</span>`).join("");
-    $("#ramp").innerHTML = chips;
-    $("#heroLegend").innerHTML = `<span>Every burn scar ≥ 200 ha, 1972–2024, by decade:</span>${chips}`;
-  }
-  function setupMaps(m) {
-    meta = m;
-    const layers = m.decades.map((d, k) => pair(`scars_${d.key}`, `data-k="${k}"`)).join("");
-    ["heroStack", "scarStack"].forEach(id => { const el = $("#" + id); el.style.aspectRatio = `1 / ${m.aspect}`; el.innerHTML = pair("land") + layers; });
-    const top = Math.max(...m.decades.map(d => d.bc));
-    $("#multiples").innerHTML = m.decades.map(d =>
-      `<div class="mini${d.bc === top ? " top" : ""}"><div class="mini-h"><b>${d.label}</b><span>${fmt(d.mha, 1)} Mha · BC ${fmt(d.bc)}%</span></div><div class="stack" style="aspect-ratio:1 / ${m.aspect}">${pair("land")}${pair(`scars_${d.key}`)}</div></div>`).join("");
-    showDecade(5); drawRamps();
-    if (!reduced) {                                   // the hero map burns in, decade by decade
-      showDecade(-1, "heroStack");
-      m.decades.forEach((_, k) => setTimeout(() => showDecade(k, "heroStack"), 400 + k * 450));
-    }
-  }
-  slider.addEventListener("input", () => showDecade(+slider.value));
-  const play = $("#play"); let timer = null;
-  const stopPlay = () => { clearInterval(timer); timer = null; play.setAttribute("aria-pressed", "false"); play.textContent = "▶ Play"; };
-  play.addEventListener("click", () => {
-    if (timer) return stopPlay();
-    let k = 0; slider.value = 0; showDecade(0);
-    play.setAttribute("aria-pressed", "true"); play.textContent = "❚❚ Pause";
-    timer = setInterval(() => { k += 1; slider.value = k; showDecade(k); if (k >= 5) stopPlay(); }, 900);
-  });
+  // reading progress and chapter rail
+  const progress = document.getElementById("progress"), rail = document.getElementById("rail");
+  const CH = ["q1", "q2", "q3", "q4", "findings"].map(id => document.getElementById(id));
+  addEventListener("scroll", () => {
+    const h = document.documentElement;
+    progress.style.width = `${Math.min(100, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100)}%`;
+    rail.classList.toggle("show", h.scrollTop > innerHeight * 0.9);
+    const cur = CH.filter(c => c.getBoundingClientRect().top <= innerHeight * 0.45).pop();
+    rail.querySelectorAll("a").forEach(a => a.classList.toggle("on", !!cur && a.getAttribute("href") === "#" + cur.id));
+  }, { passive: true });
 
-  /* ---------- season explorer ---------- */
-  let years = null, curYear = 2023;
-  const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  function heatAt(v) {
-    const stops = [0, 1, 2, 3, 4].map(i => hexRGB(css(`--heat-${i}`)));
-    const x = Math.min(Math.max(v, 0), 1) * 4, i = Math.min(Math.floor(x), 3), f = x - i;
-    return `rgb(${stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * f)).join(",")})`;
-  }
-  function drawStripes() {
-    if (!years) return;
-    const max = Math.max(...years.map(y => y.mha));
-    $("#stripes").innerHTML = years.map(y => `<button type="button" data-y="${y.year}" class="${y.year === curYear ? "sel" : ""}" style="background:${heatAt(Math.sqrt(y.mha / max))}" aria-label="${y.year}: ${fmt(y.mha, 2)} million hectares" title="${y.year} · ${fmt(y.mha, 2)} Mha"></button>`).join("");
-  }
-  const stripeOut = $("#stripeOut");
-  const describe = y => `${y.year} · ${fmt(y.mha, 2)} million ha · #${y.rank} of ${years.length}`;
-  $("#stripes").addEventListener("mouseover", e => { const b = e.target.closest("button"); if (b && years) stripeOut.textContent = describe(byYear(+b.dataset.y)); });
-  $("#stripes").addEventListener("mouseleave", () => { if (years) stripeOut.textContent = describe(byYear(curYear)); });
-  $("#stripes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setYear(+b.dataset.y); $("#season").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); });
-  const byYear = y => years.find(d => d.year === y);
-  function monthBars(months) {
-    const max = Math.max(...months, 1e-9), W = 300, H = 88, bw = W / 12;
-    const peak = months.indexOf(Math.max(...months));
-    return `<svg class="spark" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="Area burned by month">${months.map((v, i) => {
+  const fmtN = (v, d = 0) => v.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const mhaT = v => v >= 0.1 ? `${fmtN(v, 2)} Mha` : `${fmtN(v * 1e6)} ha`;
+  const spark = (vals, labels, hi) => {
+    const max = Math.max(...vals, 1e-9), W = 300, H = 84, bw = W / vals.length;
+    return `<svg class="xp-spark" viewBox="0 0 ${W} ${H + 16}" role="img">${vals.map((v, i) => {
       const h = Math.max(v > 0 ? 2 : 0, v / max * H);
-      return `<rect x="${i * bw + 2}" y="${H - h}" width="${bw - 4}" height="${h}" rx="2" fill="${i === peak ? css("--accent") : css("--context")}"><title>${"JFMAMJJASOND"[i]}: ${mha(v)}</title></rect><text x="${i * bw + bw / 2}" y="${H + 13}" text-anchor="middle">${"JFMAMJJASOND"[i]}</text>`;
+      return `<rect x="${i * bw + 2}" y="${H - h}" width="${bw - 4}" height="${h}" rx="2" fill="${i === hi ? css("--ember") : css("--context")}"><title>${labels[i]}: ${mhaT(v)}</title></rect><text x="${i * bw + bw / 2}" y="${H + 13}" text-anchor="middle">${labels[i]}</text>`;
     }).join("")}</svg>`;
-  }
-  function setYear(y) {
+  };
+  // season explorer
+  let years = null, curYear = 2023;
+  // outline the open season on the heatmap, so the explorer and the chart point at the same year
+  const markYear = () => { if (drawn.has("c2_heatmap")) Plotly.relayout("c2_heatmap", { shapes: [{ type: "rect", xref: "x", yref: "paper", x0: curYear - 0.5, x1: curYear + 0.5, y0: 0, y1: 1, line: { color: css("--ink"), width: 1.5 }, fillcolor: "rgba(0,0,0,0)" }] }); };
+  function setYear(yr) {
     if (!years) return;
-    curYear = Math.min(2025, Math.max(1959, y));
-    const d = byYear(curYear);
-    $("#yRange").value = curYear;
-    const maxTop = Math.max(...d.top.map(t => t[1]), 1e-9);
-    $("#yearCard").innerHTML = `
-      <div class="big">
-        <span class="yr">${d.year}</span>
-        <span class="val">${fmt(d.mha, 2)} million ha <small>burned</small></span>
-        <span class="badge">#${d.rank} of ${years.length} seasons${d.rank === 1 ? " · record" : ""}</span>
-        <div class="facts">
-          <div class="fact"><span>Fires reported</span><b>${fmt(d.fires)}</b></div>
-          <div class="fact"><span>Area from lightning</span><b>${fmt(d.lightning, 0)}%</b></div>
-          <div class="fact"><span>Peak month</span><b>${d.peak || "–"}</b></div>
-          <div class="fact"><span>Largest fire</span><b>${fmt(d.biggest.ha)} ha</b><span style="text-transform:none;letter-spacing:0">${d.biggest.cause}, ${d.biggest.where}${d.biggest.month ? ", " + d.biggest.month : ""}</span></div>
-        </div>
-      </div>
-      <div class="minis">
-        <div><p class="mini-title">Where it burned</p><div class="bars">${d.top.map(([n, v]) => `<div class="bar-row"><span>${n}</span><span class="track"><span class="fill" style="display:block;width:${v / maxTop * 100}%"></span></span><span class="v">${mha(v)}</span></div>`).join("")}</div></div>
-        <div><p class="mini-title">When it burned (by month of report)</p>${monthBars(d.months)}</div>
+    curYear = Math.min(2025, Math.max(1950, yr));
+    const d = years.find(x => x.year === curYear), maxTop = Math.max(...d.top.map(t => t[1]), 1e-9);
+    document.getElementById("yRange").value = curYear; markYear();
+    document.getElementById("yearCard").innerHTML = `
+      <div class="xp-big"><span class="yr">${d.year}</span>
+        <span class="val">${fmtN(d.mha, 2)} million ha <small>burned</small></span>
+        <span class="xp-badge">#${d.rank} of ${years.length} seasons${d.rank === 1 ? " · record" : ""}</span>
+        <div class="xp-facts">
+          <div class="xp-fact"><span>Fires reported</span><b>${fmtN(d.fires)}</b></div>
+          <div class="xp-fact"><span>Area from lightning</span><b>${fmtN(d.lightning)}%</b></div>
+          <div class="xp-fact"><span>Peak month</span><b>${d.peak || "–"}</b></div>
+          <div class="xp-fact"><span>Largest fire</span><b>${fmtN(d.biggest.ha)} ha</b><em>${d.biggest.cause}, ${d.biggest.where}${d.biggest.month ? ", " + d.biggest.month : ""}</em></div>
+        </div></div>
+      <div class="xp-minis">
+        <div><p class="xp-t">Where it burned</p>${d.top.map(([n, v]) => `<div class="xp-row"><span>${n}</span><span class="tr"><span class="fl" style="width:${v / maxTop * 100}%"></span></span><span class="v">${mhaT(v)}</span></div>`).join("")}</div>
+        <div><p class="xp-t">When it burned (month of discovery)</p>${spark(d.months, [..."JFMAMJJASOND"], d.months.indexOf(Math.max(...d.months)))}</div>
       </div>`;
-    $$("#stripes button").forEach(b => b.classList.toggle("sel", +b.dataset.y === curYear));
-    stripeOut.textContent = describe(d);
-    ["c1_annual", "c2_heatmap"].forEach(render);
   }
-  $("#yRange").addEventListener("input", e => setYear(+e.target.value));
-  $("#yPrev").addEventListener("click", () => setYear(curYear - 1));
-  $("#yNext").addEventListener("click", () => setYear(curYear + 1));
-  $("#yRecord").addEventListener("click", () => setYear(2023));
-
-  /* ---------- province profile ---------- */
+  document.getElementById("yRange").addEventListener("input", e => setYear(+e.target.value));
+  document.getElementById("yPrev").addEventListener("click", () => setYear(curYear - 1));
+  document.getElementById("yNext").addEventListener("click", () => setYear(curYear + 1));
+  document.getElementById("yRecord").addEventListener("click", () => setYear(2023));
+  // province profile
   let provs = null, curProv = "SK";
-  function setProvince(code) {
-    if (!provs || !provs[code]) return;
-    curProv = code; const p = provs[code];
-    $("#pSelect").value = code; $("#provTitle").textContent = p.name;
-    const max = Math.max(...p.decades.map(d => d[1]), 1e-9), W = 300, H = 80, bw = W / p.decades.length;
-    const split = (label, l) => `<div class="split-row"><span>${label}</span><span class="split-track"><i style="width:${l}%;background:${css("--lightning")}"></i><i style="flex:1;background:${css("--human")}"></i></span></div>`;
-    $("#provCard").innerHTML = `
-      <div class="big">
-        <span class="yr" style="font-size:clamp(2.8rem,6vw,4rem)">${fmt(p.rate, p.rate < 10 ? 1 : 0)}</span>
+  const markProvince = () => document.querySelectorAll("#provHit path").forEach(x => x.classList.toggle("on", x.dataset.c === curProv));
+  function setProvince(c) {
+    if (!provs || !provs[c]) return;
+    const p = provs[c]; curProv = c; markProvince();
+    document.getElementById("pSelect").value = c; document.getElementById("provTitle").textContent = p.name;
+    const split = (label, l) => `<div class="xp-split"><span>${label}</span><span class="st"><i style="width:${l}%;background:${css("--lightning")}"></i><i style="flex:1;background:${css("--human")}"></i></span></div>`;
+    document.getElementById("provCard").innerHTML = `
+      <div class="xp-big"><span class="yr">${fmtN(p.rate, p.rate < 10 ? 1 : 0)}</span>
         <span class="val">ha burned per 1,000 km² <small>per year</small></span>
-        <span class="badge">#${p.rank} of ${p.of} for its size</span>
-        <div class="facts">
-          <div class="fact"><span>Total burned, 1959–2025</span><b>${mha(p.mha)}</b></div>
-          <div class="fact"><span>Share of Canada's area</span><b>${fmt(p.share, 1)}%</b></div>
-          <div class="fact"><span>Fires reported</span><b>${fmt(p.fires)}</b></div>
-          <div class="fact"><span>Largest fire</span><b>${fmt(p.biggest.ha)} ha</b><span style="text-transform:none;letter-spacing:0">${p.biggest.cause}, ${p.biggest.year}</span></div>
-        </div>
-      </div>
-      <div class="minis">
-        <div><p class="mini-title">Lightning share: ${fmt(p.l_fires)}% of fires, ${fmt(p.l_area)}% of area</p><div class="split">${split("Fires", p.l_fires)}${split("Area", p.l_area)}</div><div class="key" style="margin-top:.45rem;font-size:.78rem"><span><i style="background:var(--lightning)"></i>Lightning</span><span><i style="background:var(--human)"></i>Human or unknown</span></div></div>
-        <div><p class="mini-title">Area burned by decade</p><svg class="spark" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="Area burned by decade">${p.decades.map(([d, v], i) => {
-          const h = Math.max(v > 0 ? 2 : 0, v / max * H);
-          return `<rect x="${i * bw + 4}" y="${H - h}" width="${bw - 8}" height="${h}" rx="2" fill="${i === p.decades.length - 1 ? css("--accent") : css("--context")}"><title>${d}: ${mha(v)}</title></rect><text x="${i * bw + bw / 2}" y="${H + 13}" text-anchor="middle">${d.slice(2)}</text>`;
-        }).join("")}</svg></div>
+        <span class="xp-badge">#${p.rank} of ${p.of} for its size</span>
+        <div class="xp-facts">
+          <div class="xp-fact"><span>Total burned, 1950–2025</span><b>${mhaT(p.mha)}</b></div>
+          <div class="xp-fact"><span>Share of Canada's area</span><b>${fmtN(p.share, 1)}%</b></div>
+          <div class="xp-fact"><span>Fires reported</span><b>${fmtN(p.fires)}</b></div>
+          <div class="xp-fact"><span>Largest fire</span><b>${fmtN(p.biggest.ha)} ha</b><em>${p.biggest.cause}, ${p.biggest.year}</em></div>
+        </div></div>
+      <div class="xp-minis">
+        <div><p class="xp-t">Lightning share: ${fmtN(p.l_fires)}% of fires, ${fmtN(p.l_area)}% of area</p>${split("Fires", p.l_fires)}${split("Area", p.l_area)}
+          <div class="key" style="margin-top:.4rem;font-size:.78rem"><span><i style="background:var(--lightning)"></i>Lightning</span><span><i style="background:var(--human)"></i>Human or unknown</span></div></div>
+        <div><p class="xp-t">Area burned by decade</p>${spark(p.decades.map(d => d[1]), p.decades.map(d => d[0].slice(2)), p.decades.length - 1)}</div>
       </div>`;
-    render("c9_choropleth");
   }
-  $("#pSelect").addEventListener("change", e => setProvince(e.target.value));
+  document.getElementById("pSelect").addEventListener("change", e => setProvince(e.target.value));
+  function setupExplorers(yd, pd) {
+    years = yd.years; provs = pd;
+    document.getElementById("pSelect").innerHTML = Object.values(pd).sort((a, b) => a.rank - b.rank)
+      .map(p => `<option value="${p.code}">${p.name} (${fmtN(p.rate, p.rate < 10 ? 1 : 0)})</option>`).join("");
+    setYear(2023); setProvince("SK");
+  }
+  function drawTopYears(s) {
+    document.getElementById("topYears").innerHTML = `<table class="data"><thead><tr><th>Rank</th><th>Year</th><th>Area burned (Mha)</th><th>Fires</th></tr></thead><tbody>` +
+      s.top_years.map((r, i) => `<tr><td>${i + 1}</td><td class="num">${r.year}</td><td class="num">${r.mha.toFixed(2)}</td><td class="num">${r.fires.toLocaleString()}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
 
-  /* ---------- Plotly charts, coloured from the page tokens ---------- */
-  const ROLE = { context: "--context", neutral: "--neutral", ember: "--accent", ink: "--ink", muted: "--line-strong", Lightning: "--lightning", Human: "--human", Unknown: "--unknown" };
-  const role = r => css(r && r.startsWith("--") ? r : (ROLE[r] || "--neutral"));
-  const alpha = (c, a) => c.startsWith("#") && c.length === 7 ? c + Math.round(a * 255).toString(16).padStart(2, "0") : c;
+  /* ---------- cause toggle ---------- */
+  document.querySelectorAll("button[data-cause]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("button[data-cause]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    document.querySelectorAll("#dotStack img[data-cause]").forEach(img => {
+      img.style.opacity = img.dataset.cause === b.dataset.cause ? 1 : 0;
+    });
+  }));
+
+  /* ---------- waffles ---------- */
+  function drawWaffles(s) {
+    const order = ["Lightning", "Human", "Unknown"];
+    const col = { Lightning: "var(--lightning)", Human: "var(--human)", Unknown: "var(--unknown)" };
+    const block = (title, sq, raw, unit) => {
+      let cells = "";
+      order.forEach(c => { for (let i = 0; i < sq[c]; i++) cells += `<i style="background:${col[c]}" title="${c}: ${sq[c]}% (${raw[c].toLocaleString()} ${unit})"></i>`; });
+      const labs = order.map(c => `<div><b>${sq[c]}%</b><span><i style="background:${col[c]}"></i>${c}</span></div>`).join("");
+      return `<div class="waffle"><h4>${title}</h4><div class="cells" role="img" aria-label="${title}: ${order.map(c => c + " " + sq[c] + "%").join(", ")}">${cells}</div><div class="wlab">${labs}</div></div>`;
+    };
+    document.getElementById("waffles").innerHTML =
+      block("Share of fires started", s.waffle_fires, s.fires_raw, "fires") +
+      block("Share of area burned", s.waffle_area, s.area_mha_raw, "Mha");
+  }
+
+  /* ---------- Plotly charts themed from tokens ---------- */
+  const specs = {};
+  const roleColor = role => ({
+    context: css("--context"), Lightning: css("--lightning"), Human: css("--human"),
+    Unknown: css("--unknown"), ember: css("--ember"), neutral: css("--neutral"), muted: css("--muted-fill"), ink: css("--ink")
+  })[role] || css("--neutral");
+
   const narrow = () => innerWidth < 640;
-  const inside = r => r === "Human" ? "#FFFFFF" : "#141414";
-
   function themed(id) {
     const spec = JSON.parse(JSON.stringify(specs[id]));
-    const ink = css("--ink"), muted = css("--muted"), line = css("--line"), surface = css("--surface"), accent = css("--accent");
-    spec.data.forEach((t, i) => {
+    const ink = css("--ink"), muted = css("--muted"), line = css("--line"), surface = css("--surface");
+    spec.data.forEach(t => {
       const m = t.meta;
       if (t.type === "heatmap") {
-        t.colorscale = [0, .25, .5, .75, 1].map((v, k) => [v, css(`--heat-${k}`)]);
+        t.colorscale = [0, .25, .5, .75, 1].map((v, i) => [v, css(`--heat-${i}`)]);
         t.colorbar = Object.assign(t.colorbar || {}, { tickfont: { color: muted }, outlinewidth: 0 });
-        if (t.colorbar.title) t.colorbar.title.font = { color: muted };
       } else if (t.type === "treemap" || t.type === "sunburst") {
-        t.marker = { colors: m.map(role), line: { color: surface, width: 2 } };
-        t.textfont = { color: m.map(r => r === "muted" ? ink : inside(r)), family: "Instrument Sans" };
+        t.marker = { colors: m.map(r => r === "ember" ? css("--ember-fill") : roleColor(r)), line: { color: surface, width: 2 } };
+        t.textfont = { color: m.map(r => r === "ember" || r === "Human" ? "#FFFFFF" : ink), family: "Inter" };
+      } else if (Array.isArray(m)) {
+        t.marker = Object.assign(t.marker || {}, { color: m.map(roleColor) });
+      } else if (t.type === "scatter" || t.type === "scatterpolar") {
+        const c = roleColor(m);
+        t.line = Object.assign(t.line || {}, { color: c, width: m === "context" ? 1.2 : 3 });
+        if (t.mode && t.mode.includes("markers")) { t.marker = { color: c, size: 10, line: { color: surface, width: 2 } }; t.textfont = { color: ink, family: "Inter", size: 13 }; }
+        if (t.fill) t.fillcolor = c + "22";
       } else if (t.type === "bar") {
-        t.marker = { color: role(m), line: { color: surface, width: 2 } };
-        t.insidetextfont = { color: inside(m), size: 12, family: "Instrument Sans" };
-      } else if (t.type === "scatter" && t.fill === "toself") {
-        const sel = spec.layout.meta.codes && spec.layout.meta.codes[i] === curProv;
-        t.fillcolor = role(m); t.line = { color: sel ? ink : surface, width: sel ? 2.5 : 1 };
-      } else if (t.type === "scatter") {
-        const c = role(m);
-        t.line = { color: c, width: m === "context" ? 1.5 : 2.5 };
-        if (t.mode && t.mode.includes("markers")) t.marker = { color: c, size: 9, line: { color: surface, width: 2 } };
-      } else if (t.type === "scatterpolar") {
-        t.line = { color: role(m), width: 2.5 };
+        t.marker = { color: roleColor(m), line: { color: surface, width: 1 } };
       } else if (t.type === "box") {
-        const c = role(m); t.line = { color: c, width: 1.5 }; t.fillcolor = alpha(c, 0.18);
+        t.fillcolor = roleColor(m); t.line = { color: ink, width: 1 }; t.marker = { color: roleColor(m) };
       }
     });
+    const ax = { gridcolor: line, linecolor: line, zerolinecolor: line, tickfont: { color: muted }, title: { font: { color: muted } } };
     const L = spec.layout;
-    const ax = { gridcolor: line, linecolor: css("--line-strong"), zerolinecolor: line, tickfont: { color: muted, family: "IBM Plex Mono", size: 11 } };
-    Object.keys(L).filter(k => /^[xy]axis\d*$/.test(k)).forEach(k => {
-      L[k] = Object.assign({}, L[k], ax);
-      if (L[k].title) L[k].title = Object.assign({}, typeof L[k].title === "string" ? { text: L[k].title } : L[k].title, { font: { color: muted, size: 12 } });
-      if (L[k].rangeslider) Object.assign(L[k].rangeslider, { bgcolor: css("--sunk"), bordercolor: line, borderwidth: 1 });
-    });
-    if (L.polar) {
-      L.polar.bgcolor = "rgba(0,0,0,0)";
-      L.polar.angularaxis = Object.assign(L.polar.angularaxis || {}, { color: muted, gridcolor: line, linecolor: line });
-      L.polar.radialaxis = Object.assign(L.polar.radialaxis || {}, { color: muted, gridcolor: line, linecolor: line });
-    }
-    if (L.shapes) L.shapes.forEach(s => { s.line = Object.assign(s.line || {}, { color: ink }); });
-    if (L.annotations) L.annotations.forEach(a => {
-      a.font = Object.assign(a.font || {}, { color: ink, family: "Instrument Sans", size: (a.font && a.font.size) || 13 });
-      if (a.bgcolor) a.bgcolor = surface;
-      if (a.showarrow !== false) a.arrowcolor = muted;
-    });
-    // the selected season, shown on both Q1 charts
-    if (id === "c1_annual" && years) {
-      const d = byYear(curYear);
-      L.shapes = (L.shapes || []).concat([{ type: "line", xref: "x", yref: "paper", x0: curYear, x1: curYear, y0: 0, y1: 1, line: { color: accent, width: 1.5, dash: "dot" } }]);
-      L.annotations = (L.annotations || []).concat(curYear === 2023 ? [] : [{ x: curYear, y: 1, yref: "paper", yanchor: "bottom", showarrow: false, text: `<b>${curYear}</b> · ${fmt(d.mha, 1)} Mha`, font: { color: accent, family: "Instrument Sans", size: 12 } }]);
-    }
-    if (id === "c2_heatmap") {
-      L.shapes = (L.shapes || []).concat([{ type: "rect", x0: curYear - 0.5, x1: curYear + 0.5, y0: -0.5, y1: 6.5, line: { color: accent, width: 2, dash: "dot" } }]);
+    Object.keys(L).filter(k => /^[xy]axis\d*$/.test(k)).forEach(k => { L[k] = Object.assign({}, ax, L[k], { gridcolor: line, linecolor: line, zerolinecolor: line, tickfont: { color: muted } }); if (L[k].title) L[k].title = Object.assign({ font: { color: muted } }, typeof L[k].title === "string" ? { text: L[k].title } : L[k].title); });
+    if (!L.xaxis) L.xaxis = ax; if (!L.yaxis) L.yaxis = ax;
+    if (L.polar) { L.polar.bgcolor = "rgba(0,0,0,0)"; L.polar.angularaxis = Object.assign(L.polar.angularaxis || {}, { color: muted, gridcolor: line, linecolor: line }); L.polar.radialaxis = Object.assign(L.polar.radialaxis || {}, { color: muted, gridcolor: line, linecolor: line }); }
+    if (L.shapes) L.shapes.forEach(s => { if (s.type === "line") s.line = Object.assign(s.line || {}, { color: ink }); else s.fillcolor = css("--shade"); });
+    if (L.annotations) L.annotations.forEach(a => { a.font = Object.assign(a.font || {}, { color: ink, family: "Inter", size: a.font && a.font.size || 13 }); if (a.showarrow) a.arrowcolor = muted; });
+    if (L.coloraxis) {
+      L.coloraxis.colorscale = [0, .25, .5, .75, 1].map((v, i) => [v, css(`--heat-${i}`)]);
+      L.coloraxis.colorbar = Object.assign(L.coloraxis.colorbar || {}, { tickfont: { color: muted }, outlinewidth: 0, title: { text: "Mha", font: { color: muted } } });
     }
     Object.assign(L, {
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-      font: { family: "Instrument Sans, system-ui, sans-serif", color: ink, size: 13 },
-      hoverlabel: { bgcolor: surface, bordercolor: css("--line-strong"), font: { color: ink, family: "Instrument Sans", size: 13 } },
-      legend: Object.assign({ orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, L.legend || {}, { font: { color: css("--ink-2"), size: 12 } }),
+      font: { family: "Inter, Helvetica Neue, Arial, sans-serif", color: ink, size: 13 },
+      hoverlabel: { bgcolor: surface, bordercolor: line, font: { color: ink, family: "Inter" } },
+      legend: Object.assign(L.legend || {}, { orientation: "h", y: 1.08, x: 0, font: { color: ink } }),
+      margin: L.margin || { l: 64, r: 16, t: 24, b: 48 }
     });
-    if (L.legend.title) L.legend.title.font = { color: muted };
-    if (id === "c3_share" && narrow()) {
-      ["xaxis", "xaxis2"].forEach(k => { L[k].tickvals = [0, 50]; L[k].ticktext = ["0%", "50%"]; L[k].tickangle = 0; });
-      L.annotations.forEach(a => { if (/Share of/.test(a.text)) a.text = a.text.replace("Share of area burned", "Area").replace("Share of fires", "Fires"); });
-      L.yaxis.tickfont = Object.assign({}, L.yaxis.tickfont, { size: 10 });
+    if (id === "c17_treemap" || id === "c17_sunburst") L.margin = { l: 4, r: 4, t: 8, b: 4 };
+    if (id === "c3_treemap" || id === "c2_heatmap") L.margin = { l: id === "c2_heatmap" ? 44 : 4, r: 4, t: 8, b: 32 };
+    if (id === "c13_share") {
+      L.showlegend = false;
+      if (narrow()) {                                   // two panels share a phone width: shorter titles, no touching ticks
+        L.xaxis = Object.assign(L.xaxis, { tickvals: [0, 50], ticktext: ["0%", "50%"] });
+        L.annotations.forEach((a, i) => { a.text = i ? "Area burned" : "Fires"; a.font.size = 13; });
+      }
+    }
+    // phones: the horizontal legend wraps, so give it its own band above the plot
+    if (narrow() && L.showlegend !== false && spec.data.filter(t => t.name && t.showlegend !== false).length > 1) {
+      L.margin = Object.assign({}, L.margin, { t: (L.margin.t || 24) + 28 });
+      L.legend.y = 1.02; L.legend.yanchor = "bottom";
+      if (L.polar) { L.legend.y = 1.12; }
     }
     return spec;
   }
-  const bound = new Set();
-  function render(id) {
-    const el = document.getElementById(id);
-    if (!specs[id] || el.hidden) return;
-    const s = themed(id);
-    Plotly.react(el, s.data, s.layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"] });
-    if (bound.has(id)) return; bound.add(id);
-    if (id === "c1_annual" || id === "c2_heatmap") el.on("plotly_click", ev => { const x = ev.points && ev.points[0] && ev.points[0].x; if (x >= 1959) setYear(Math.round(x)); });
-    if (id === "c9_choropleth") el.on("plotly_click", ev => { const p = ev.points && ev.points[0]; const codes = specs[id].layout.meta.codes; if (p && codes[p.curveNumber]) setProvince(codes[p.curveNumber]); });
+  /* ---------- table view for every chart (dataviz: tooltips never gate a value) ---------- */
+  // one decimal count per column (up to 2), so the numbers line up on the decimal point
+  const decs = v => typeof v !== "number" || Math.abs(v) >= 100 || Number.isInteger(v) ? 0 : Math.min(2, (String(+v.toFixed(2)).split(".")[1] || "").length);
+  const fmt = (v, dp) => v === null || v === undefined ? "" : typeof v !== "number" ? v
+    : v > 0 && v < 0.005 ? "<0.01"
+    : Math.abs(v) >= 100 ? Math.round(v).toLocaleString()
+    : v.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  function tableFor(spec, id) {
+    if (spec.layout.meta && spec.layout.meta.table) return spec.layout.meta.table;
+    let d = spec.data;
+    if (d[0].type === "treemap") {
+      return { head: ["Province / territory", "Area burned 2023 (Mha)"], rows: d[0].labels.map((l, i) => [l, d[0].values[i]]).sort((a, b) => b[1] - a[1]) };
+    }
+    if (d[0].z) {
+      const t = d[0];
+      return { head: ["Year (Mha)"].concat(t.y), rows: t.x.map((yr, j) => [yr].concat(t.y.map((_, i) => t.customdata[i][j]))) };
+    }
+    const keyOf = (t, i) => {
+      if (t.customdata) { const c = t.customdata[i]; return Array.isArray(c) ? c[0] : c; }
+      if (t.theta) return t.theta[i];
+      return t.orientation === "h" ? t.y[i] : t.x[i];
+    };
+    const valOf = (t, i) => { const v = t.r ? t.r[i] : (t.orientation === "h" ? t.x[i] : t.y[i]); return v === null ? null : Math.abs(v); };
+    const keys = [], rows = {};
+    d = d.filter(t => (t.r || t.y || []).length > 1);                  // single-point labels are not series
+    d.forEach((t, ti) => {
+      const n = (t.r || t.y || []).length;
+      for (let i = 0; i < n; i++) {
+        const k = keyOf(t, i); if (!(k in rows)) { rows[k] = []; keys.push(k); }
+        rows[k][ti] = valOf(t, i);
+      }
+    });
+    const names = d.map((t, i) => t.name || (spec.layout.yaxis2 && i ? "Share of area (%)" : "Share of fires (%)"));
+    let out = keys.map(k => [k, ...d.map((_, ti) => rows[k][ti] ?? null)])
+      .filter(r => r.slice(1).some(v => v));                          // drop empty rows (e.g. unused size bins)
+    if (d[0].orientation === "h") out = out.reverse();                 // largest first, as drawn
+    const first = d[0].orientation === "h" ? "Province / territory"
+      : typeof keys[0] === "number" && keys[0] > 1900 ? "Year" : "Size band";
+    const unit = { c6_bars: " (Mha)", c8_medians: " median (ha)" }[id] || "";
+    return { head: [first, ...names.map(n => n + unit)], rows: out };
+  }
+  function addTable(id) {
+    const host = document.getElementById(id).closest(".plate").querySelector("footer");
+    if (!host || host.querySelector(".dt")) return;
+    const { head, rows } = tableFor(specs[id], id);
+    const dp = head.map((_, j) => Math.max(0, ...rows.map(r => decs(r[j]))));
+    const why = host.querySelector("details.why"); (why ? why : host).insertAdjacentHTML(why ? "beforebegin" : "beforeend", `<details class="why dt"><summary>Data table</summary><div class="tablewrap"><table class="data"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, j) => `<td>${j ? fmt(v, dp[j]) : v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`);
+    toolbar(host);
   }
 
-  const ids = ["c1_annual", "c2_heatmap", "c3_share", "c4_radial", "c5_treemap", "c5_sunburst", "c6_sizes", "c7_concentration", "c8_decades", "c9_choropleth"];
-  const renderAll = () => { ids.forEach(render); drawRamps(); drawStripes(); if (years) setYear(curYear); if (provs) setProvince(curProv); };
+  function render(id) {
+    if (!specs[id]) return;
+    const s = themed(id);
+    Plotly.react(id, s.data, s.layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"] });
+    const el = document.getElementById(id);
+    if (id === "c2_heatmap") markYear();
+    if (YEAR_CHARTS.includes(id) && !el.dataset.bound) { el.dataset.bound = 1;  // click a year: open it in the season explorer
+      el.on("plotly_click", ev => { const y = Math.round(+(ev.points && ev.points[0] && ev.points[0].x)); if (y >= 1950 && y <= 2025) { setYear(y);
+        document.getElementById("season").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); } }); }
+  }
+  const YEAR_CHARTS = ["c1_trend", "c12_ranked", "c2_heatmap"];
+  const ids = ["c1_trend", "c12_ranked", "c2_heatmap", "c3_treemap", "c13_share", "c5_months", "c6_bars", "c17_treemap", "c17_sunburst", "c7_hist",
+               "c14_concentration", "c8_medians", "c16_coverage"];
+  const drawn = new Set();
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || !specs[e.target.id] || drawn.has(e.target.id)) return;
+    drawn.add(e.target.id); io.unobserve(e.target); render(e.target.id);
+  }), { rootMargin: "300px 0px" }) : null;
+  function show(id) { if (io) io.observe(document.getElementById(id)); else { drawn.add(id); render(id); } }  // draw on approach, not all at load
+  function renderAll() { ids.filter(id => drawn.has(id)).forEach(render); drawRamp(); drawStripes(); }
 
+  // one retry per file, so a dropped connection does not leave an empty chart
+  const V = "v3.2";                                   // bump on every deploy: cached data never mixes with new code
+  const getJSON = u => { const url = u + "?" + V; return fetch(url).catch(() => fetch(url)).then(r => r.json()); };
   Promise.all([
-    getJSON("data/years.json").then(s => { years = s.years; drawStripes(); setYear(2023); }),
-    getJSON("data/provinces.json").then(p => {
-      provs = p;
-      $("#pSelect").innerHTML = Object.values(p).sort((a, b) => b.rate - a.rate).map(x => `<option value="${x.code}">${x.name} (${fmt(x.rate, x.rate < 10 ? 1 : 0)})</option>`).join("");
-      setProvince("SK");
-    }),
+    getJSON("data/summary.json").then(s => { drawWaffles(s); drawTopYears(s); drawStripes(s); }),
     getJSON("data/map_meta.json").then(setupMaps),
-    ...ids.map(id => getJSON(`charts/${id}.json`).then(s => { specs[id] = s; render(id); }))
-  ]).catch(err => console.error("Data failed to load:", err));
+    Promise.all([getJSON("data/years.json"), getJSON("data/provinces.json")]).then(([a, b]) => setupExplorers(a, b)),
+    ...ids.map(id => getJSON(`charts/${id}.json`).then(s => { specs[id] = s; show(id); try { addTable(id); } catch (e) { console.warn("table", id, e); } }))
+  ]).catch(err => console.error("Chart data failed to load:", err));
 
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
-  let wasNarrow = narrow();
+  let wasNarrow = narrow();                           // re-layout only when crossing the phone breakpoint
   addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); ids.forEach(render); } });
   new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 })();
 </script>
-</body>
 </html>
